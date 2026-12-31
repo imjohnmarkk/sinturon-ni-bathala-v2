@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 900">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#07061a"/>
+      <stop offset=".55" stop-color="#1a1238"/>
+      <stop offset="1" stop-color="#3a2748"/>
+    </linearGradient>
+  </defs>
+  <rect width="2400" height="900" fill="url(#night)"/>
+  <g fill="#2b1f4d">
+    <path d="M0 520h2400v80H0z"/>
+    <path d="M40 520 120 430h70l80 90zM260 520l90-120h60l90 120zM560 520l70-80h50l70 80z"/>
+    <path d="M860 520l110-150h80l100 150zM1220 520l80-90h46l74 90zM1500 520l120-140h70l110 140z"/>
+    <path d="M1880 520l90-110h54l86 110zM2140 520l80-70h40l70 70z"/>
+  </g>
+  <g fill="#3c5268">
+    <rect x="70" y="470" width="90" height="70"/><rect x="190" y="450" width="70" height="90"/>
+    <rect x="300" y="460" width="110" height="80"/><rect x="460" y="440" width="80" height="100"/>
+    <rect x="620" y="465" width="100" height="75"/><rect x="980" y="430" width="90" height="110"/>
+    <rect x="1320" y="455" width="120" height="85"/><rect x="1560" y="445" width="80" height="95"/>
+    <rect x="1760" y="460" width="100" height="80"/><rect x="1980" y="435" width="90" height="105"/>
+    <rect x="2160" y="465" width="110" height="75"/>
+  </g>
+  <g fill="#ffc46a" opacity=".95">
+    <rect x="126" y="486" width="10" height="14"/><rect x="232" y="468" width="10" height="14"/>
+    <rect x="356" y="480" width="12" height="14"/><rect x="656" y="482" width="11" height="14"/>
+    <rect x="1028" y="456" width="11" height="14"/><rect x="1376" y="474" width="12" height="14"/>
+    <rect x="1808" y="478" width="11" height="14"/><rect x="2032" y="460" width="10" height="14"/>
+    <rect x="2204" y="482" width="12" height="12"/>
+    <rect x="92" y="488" width="14" height="18"/><rect x="210" y="470" width="12" height="16"/>
+    <rect x="330" y="482" width="16" height="18"/><rect x="640" y="484" width="14" height="16"/>
+    <rect x="1004" y="458" width="14" height="18"/><rect x="1350" y="476" width="16" height="18"/>
+    <rect x="1784" y="480" width="14" height="16"/><rect x="2010" y="462" width="12" height="18"/>
+  </g>
+  <g fill="#14302c">
+    <path d="M150 560c18-48 8-70 8-70s-28 20-26 52zM700 555c20-54 6-78 6-78s-30 24-28 58z"/>
+    <path d="M1680 558c22-50 8-74 8-74s-32 22-30 56zM2060 552c18-46 6-68 6-68s-26 18-24 50z"/>
+  </g>
+</svg>

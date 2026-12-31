@@ -1,7 +1,7 @@
-import { applyCanvas2d } from "./blood-canvas2d.min.js?v=4";
-import { unlock, mute, effect, volume } from "./sound.js?v=4";
-import { unlock as wakeTown, mute as muteTown, volume as townVolume, intensity, cue } from "./neighborhood.js?v=4";
-import * as music from "./music.js?v=4";
+import { applyCanvas2d } from "./blood-canvas2d.min.js?v=9";
+import { unlock, mute, effect, volume } from "./sound.js?v=9";
+import { unlock as wakeTown, mute as muteTown, volume as townVolume, intensity, cue, setMotorShow, motoVolume as motoGain, carVolume as carGain } from "./neighborhood.js?v=9";
+import * as music from "./music.js?v=9";
 
 const scene = document.querySelector(".scene");
 const get = (selector) => scene.querySelector(selector);
@@ -54,14 +54,15 @@ let drawnProgress = 0;
 let width = 0;
 let height = 0;
 let party = false;
-let selected = 0;
+let selected = -1;
+let lastKind = -1;
 let camera = "street";
 let lastAuto = 0;
 let autoGap = 1800;
 let lookDrag = null;
 let flashTimer = 0;
 const flashColors = ["#ffd24a", "#ff3b5c", "#3dff8a", "#4aa6ff", "#d06bff", "#ff8a2a"];
-const shellSounds = ["boom", "crackle", "whistle", "burst", "whistle", "rapid", "crackle", "boom"];
+const shellSounds = ["boom", "crackle", "whistle", "burst", "boom", "crackle", "burst", "rapid", "whistle", "burst", "burst", "boom"];
 const lines = [
   ["Nanay", "Ingayan n’yo pa!"],
   ["Kuya Jun", "Isa pa! Isa pa!"],
@@ -83,13 +84,16 @@ function armAudio() {
   wakeTown();
 }
 
-const mix = { master: 0.8, music: 0.7, boom: 0.8, town: 0.7 };
+const mix = { master: 0.8, music: 0.7, boom: 0.8, town: 0.7, moto: 1, car: 1, motorOn: false, motorProfile: "loud", continuous: true };
 const repeatLabel = { off: "Ulit", all: "Ulit: lahat", one: "Ulit: ito" };
 
 function applyMix() {
   volume(mix.master * mix.boom);
   townVolume(mix.master * mix.town);
   music.volume(mix.master * mix.music);
+  motoGain(mix.master * mix.moto);
+  carGain(mix.master * mix.car);
+  setMotorShow(mix.motorOn, mix.motorProfile, mix.continuous);
 }
 
 function saveMusicPrefs() {
@@ -107,9 +111,12 @@ function loadMusicPrefs() {
   try {
     const saved = JSON.parse(localStorage.getItem("snb-player") || "null");
     if (!saved) return;
-    for (const key of ["master", "music", "boom", "town"]) {
+    for (const key of ["master", "music", "boom", "town", "moto", "car"]) {
       if (Number.isFinite(saved[key])) mix[key] = Math.min(1, Math.max(0, saved[key]));
     }
+    mix.motorOn = !!saved.motorOn;
+    if (["normal", "loud", "full"].includes(saved.motorProfile)) mix.motorProfile = saved.motorProfile;
+    mix.continuous = saved.continuous !== false;
     if (saved.shuffle) music.setShuffle(true);
     if (saved.repeat === "all" || saved.repeat === "one") {
       while (music.current().repeat !== saved.repeat) music.cycleRepeat();
@@ -259,7 +266,7 @@ function frame(now) {
   if (party && (phase === "show" || phase === "finale" || phase === "report") && now - lastAuto > (phase === "report" ? autoGap : 2600)) {
     lastAuto = now;
     autoGap = reducedMotion.matches ? 2200 : 850 + Math.random() * 1100;
-    launch(Math.floor(Math.random() * 8), width * (.12 + Math.random() * .76), height * (.08 + Math.random() * .34), true);
+    launch(randomKind(), width * (.08 + Math.random() * .84), height * (.06 + Math.random() * .42), true);
   }
   const length = result & 0xffff;
   if (length) applyCanvas2d(canvas, new Uint8Array(wasm.memory.buffer, canvasBuffer, length));
@@ -374,23 +381,24 @@ function lightStreet(x, y, kind) {
   scene.style.setProperty("--flash", flashColors[kind % flashColors.length]);
   scene.style.setProperty("--flash-x", `${(x / Math.max(width, 1)) * 100}%`);
   scene.style.setProperty("--flash-y", `${(y / Math.max(height, 1)) * 100}%`);
-  scene.style.setProperty("--flash-a", reducedMotion.matches ? "0.34" : "0.78");
+  scene.style.setProperty("--flash-a", reducedMotion.matches ? "0.16" : "0.34");
   clearTimeout(flashTimer);
-  flashTimer = setTimeout(() => scene.style.setProperty("--flash-a", "0"), 520);
-  if (!reducedMotion.matches) {
-    landscape.animate(
-      [{ filter: "brightness(1.42) saturate(1.28)" }, { filter: "brightness(1) saturate(1)" }],
-      { duration: 460, easing: "ease-out" },
-    );
-  }
+  flashTimer = setTimeout(() => scene.style.setProperty("--flash-a", "0"), 900);
+}
+function randomKind() {
+  let kind = Math.floor(Math.random() * shellSounds.length);
+  while (kind === lastKind) kind = Math.floor(Math.random() * shellSounds.length);
+  return kind;
 }
 function launch(kind, x, y, ambient = false) {
-  input(10 + kind, x, y);
-  lightStreet(x, y, kind);
-  cue(shellSounds[kind], x / Math.max(width, 1) * 2 - 1, ambient ? .62 : .28);
+  const safeKind = Math.min(shellSounds.length - 1, Math.max(0, kind));
+  lastKind = safeKind;
+  input(10 + safeKind, x, y);
+  lightStreet(x, y, safeKind);
+  cue(shellSounds[safeKind], x / Math.max(width, 1) * 2 - 1, ambient ? .62 : .28);
   if (!ambient) {
     sparks++;
-    effect(kind === 4 ? "spark" : "blast", .55);
+    effect(safeKind === 4 || safeKind === 6 ? "spark" : "blast", .55);
   }
 }
 function tryLaunch(event) {
@@ -399,7 +407,7 @@ function tryLaunch(event) {
   if (y > height * .64 || y < 8 || performance.now() - lastSparkAt < 90) return;
   lastSparkAt = performance.now();
   armAudio();
-  launch(selected, x, y);
+  launch(selected < 0 ? randomKind() : selected, x, y);
 }
 canvas.addEventListener("pointerdown", (event) => {
   if (event.button !== 0) return;
@@ -478,7 +486,7 @@ get(".share").addEventListener("click", async () => {
 });
 
 async function start() {
-  const response = await fetch("./sky.wasm?v=7");
+  const response = await fetch("./sky.wasm?v=9");
   if (!response.ok) throw new Error(`sky.wasm: HTTP ${response.status}`);
   const { instance } = await WebAssembly.instantiate(await response.arrayBuffer());
   wasm = instance.exports;
@@ -508,6 +516,11 @@ async function start() {
   get(".mix-music").value = String(Math.round(mix.music * 100));
   get(".mix-boom").value = String(Math.round(mix.boom * 100));
   get(".mix-town").value = String(Math.round(mix.town * 100));
+  get('[data-motor="on"]').checked = mix.motorOn;
+  get('[data-motor="profile"]').value = mix.motorProfile;
+  get('[data-motor="continuous"]').checked = mix.continuous;
+  get('[data-motor="motoVol"]').value = String(Math.round(mix.moto * 100));
+  get('[data-motor="carVol"]').value = String(Math.round(mix.car * 100));
   applyMix();
   music.onChange(() => { paintPlayer(); saveMusicPrefs(); });
   paintPlayer();
@@ -535,6 +548,19 @@ async function start() {
       saveMusicPrefs();
     });
   }
+  const motorBox = get(".motor-box");
+  const readMotor = (event) => {
+    armAudio();
+    if (event.target.dataset.motor === "motoVol") mix.moto = event.target.value / 100;
+    if (event.target.dataset.motor === "carVol") mix.car = event.target.value / 100;
+    mix.motorOn = get('[data-motor="on"]').checked;
+    mix.motorProfile = get('[data-motor="profile"]').value;
+    mix.continuous = get('[data-motor="continuous"]').checked;
+    applyMix();
+    saveMusicPrefs();
+  };
+  motorBox.addEventListener("change", readMotor);
+  motorBox.addEventListener("input", readMotor);
   intensity(0.4);
   frame(performance.now());
   label.textContent = "Sindihan!";

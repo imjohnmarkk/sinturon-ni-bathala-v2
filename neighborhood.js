@@ -10,13 +10,22 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 let ctx = null;
 let master = null;
 let bus = null;
+let motoBus = null;
+let carBus = null;
 let noiseBuf = null;
 let muted = false;
 let level = 0.8;
+let motoLevel = 1;
+let carLevel = 1;
 let energy = 0.42;
 let timer = 0;
+let motorTimer = 0;
+let motorShow = false;
+let continuousRev = true;
+let motorProfile = "loud";
 let started = false;
 let lastMoto = -MOTO_GAP;
+let lastCar = -10;
 
 function chain(...nodes) {
   for (let i = 0; i < nodes.length - 1; i++) nodes[i].connect(nodes[i + 1]);
@@ -78,11 +87,14 @@ function envGain(at, peak, attack, dur) {
   return gain;
 }
 
-function engine(at, dur, fundamental, loud, from, to) {
-  if (at - lastMoto < MOTO_GAP) return;
-  lastMoto = at;
+function engine(at, dur, fundamental, loud, from, to, dest, wave, allowOverlap = false) {
+  const target = dest || bus;
+  const isCar = target === carBus;
+  const last = isCar ? lastCar : lastMoto;
+  if (!allowOverlap && at - last < (isCar ? 1.2 : MOTO_GAP)) return;
+  if (isCar) lastCar = at; else lastMoto = at;
   const osc = ctx.createOscillator();
-  osc.type = Math.random() < 0.5 ? "sawtooth" : "square";
+  osc.type = wave || (Math.random() < 0.5 ? "sawtooth" : "square");
   osc.frequency.setValueAtTime(fundamental * 0.88, at);
   osc.frequency.linearRampToValueAtTime(fundamental * rand(1.12, 1.4), at + dur * 0.38);
   osc.frequency.linearRampToValueAtTime(fundamental * 0.76, at + dur);
@@ -100,20 +112,40 @@ function engine(at, dur, fundamental, loud, from, to) {
   env.gain.linearRampToValueAtTime(0.0001, at + dur);
   const side = pan(from);
   if (side.pan) side.pan.linearRampToValueAtTime(to, at + dur);
-  chain(osc, body, tone, env, side, bus);
+  chain(osc, body, tone, env, side, target);
   osc.start(at);
   stop(osc, at + dur + 0.02);
 }
 
 function passBy() {
   const at = ctx.currentTime + 0.02;
-  engine(at, rand(0.9, 1.35), rand(52, 84), rand(0.7, 1), rand(-1, -0.55), rand(0.55, 1));
+  engine(at, rand(0.9, 1.35), rand(52, 84), rand(0.7, 1), rand(-1, -0.55), rand(0.55, 1), motoBus);
 }
 
 function rev() {
   const at = ctx.currentTime + 0.02;
   const where = rand(-0.8, 0.8);
-  engine(at, rand(0.22, 0.46), rand(58, 92), rand(0.26, 0.5), where, where + rand(-0.06, 0.06));
+  engine(at, rand(0.22, 0.46), rand(58, 92), rand(0.26, 0.5), where, where + rand(-0.06, 0.06), motoBus);
+}
+
+function carRev() {
+  const at = ctx.currentTime + 0.02;
+  const where = rand(-0.8, 0.8);
+  engine(at, rand(0.5, 1.05), rand(38, 60), rand(0.35, 0.68), where, where + rand(-0.1, 0.1), carBus, "square", true);
+}
+
+function motoRev() {
+  const profiles = [
+    { f: 52, w: "sawtooth" },
+    { f: 68, w: "square" },
+    { f: 84, w: "sawtooth" },
+    { f: 102, w: "triangle" },
+    { f: 45, w: "square" },
+  ];
+  const profile = profiles[Math.floor(Math.random() * profiles.length)];
+  const at = ctx.currentTime + 0.02;
+  const where = rand(-0.95, 0.95);
+  engine(at, rand(0.35, 0.9), profile.f * rand(0.9, 1.14), rand(0.55, 1), where, where + rand(-0.18, 0.18), motoBus, profile.w, true);
 }
 
 function horn() {
@@ -125,7 +157,7 @@ function horn() {
     osc.type = "square";
     osc.frequency.value = freq;
     const gain = envGain(at, 0.055, 0.016, dur);
-    chain(osc, gain, pan(rand(-0.8, 0.8)), bus);
+    chain(osc, gain, pan(rand(-0.8, 0.8)), carBus || bus);
     osc.start(at);
     stop(osc, at + dur + 0.03);
   }
@@ -247,6 +279,31 @@ function schedule() {
   }, gap);
 }
 
+function applyEngineGains() {
+  if (!ctx || !motoBus || !carBus) return;
+  try {
+    const boost = motorShow ? (motorProfile === "full" ? 1.35 : motorProfile === "loud" ? 1.15 : 0.95) : 0.9;
+    motoBus.gain.setTargetAtTime(motoLevel * boost, ctx.currentTime, 0.05);
+    carBus.gain.setTargetAtTime(carLevel * boost, ctx.currentTime, 0.05);
+  } catch { /* closed */ }
+}
+
+function motorTick() {
+  motorTimer = 0;
+  if (!motorShow) return;
+  if (live()) {
+    const voices = motorProfile === "full" ? 2 + (Math.random() < 0.5 ? 1 : 0) : motorProfile === "loud" ? (Math.random() < 0.75 ? 1 : 2) : 1;
+    for (let i = 0; i < voices; i++) {
+      if (continuousRev || Math.random() < 0.4) motoRev();
+      else passBy();
+    }
+    if (Math.random() < (motorProfile === "full" ? 0.18 : 0.08)) carRev();
+    if (Math.random() < (motorProfile === "full" ? 0.06 : 0.025)) horn();
+  }
+  const gap = motorProfile === "full" ? rand(90, 280) : motorProfile === "loud" ? rand(220, 650) : rand(520, 1200);
+  motorTimer = setTimeout(motorTick, muted ? 650 : gap);
+}
+
 function init(AudioContext) {
   const audio = new AudioContext({ latencyHint: "interactive" });
   const output = audio.createGain();
@@ -262,7 +319,12 @@ function init(AudioContext) {
   ctx = audio;
   master = output;
   bus = compressor;
+  motoBus = audio.createGain();
+  motoBus.connect(bus);
+  carBus = audio.createGain();
+  carBus.connect(bus);
   noiseBuf = makeNoise(audio);
+  applyEngineGains();
 }
 
 export async function unlock() {
@@ -301,6 +363,35 @@ export function intensity(value) {
   energy = clamp(Number.isFinite(next) ? next : energy, 0.2, 1.45);
   applyGain();
   return energy;
+}
+
+export function setMotorShow(on, profile = "loud", continuous = true) {
+  motorShow = !!on;
+  if (["normal", "loud", "full"].includes(profile)) motorProfile = profile;
+  continuousRev = !!continuous;
+  applyEngineGains();
+  clearTimeout(motorTimer);
+  motorTimer = 0;
+  if (motorShow) motorTimer = setTimeout(motorTick, 60);
+  return { on: motorShow, profile: motorProfile, continuous: continuousRev };
+}
+
+export function motorState() {
+  return { on: motorShow, profile: motorProfile, continuous: continuousRev, moto: motoLevel, car: carLevel };
+}
+
+export function motoVolume(value) {
+  const next = Number(value);
+  if (Number.isFinite(next)) motoLevel = clamp(next, 0, 1);
+  applyEngineGains();
+  return motoLevel;
+}
+
+export function carVolume(value) {
+  const next = Number(value);
+  if (Number.isFinite(next)) carLevel = clamp(next, 0, 1);
+  applyEngineGains();
+  return carLevel;
 }
 
 export function cue(kind, where = 0, distance = 0.35) {

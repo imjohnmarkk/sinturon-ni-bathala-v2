@@ -11,11 +11,12 @@
   <title>Sinturon ni Bathala — Bagong Taon sa Sitio Maligaya</title>
   <link rel="icon" href="selyo.svg" type="image/svg+xml">
   <link rel="preload" href="barangay.svg" as="image" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=4">
-  <script type="module" src="game.js?v=7"></script>
+  <link rel="stylesheet" href="style.css?v=9">
+  <script type="module" src="game.js?v=9"></script>
 </head>
 <body>
   <main class="scene" data-phase="idle" data-camera="street">
+    <div class="horizon" aria-hidden="true"></div>
     <div class="landscape" aria-hidden="true"></div>
     <div class="wash" aria-hidden="true"></div>
     <div class="lamp" aria-hidden="true"></div>
@@ -26,12 +27,13 @@
       <svg class="vehicle trike" viewBox="0 0 170 78"><g fill="none" stroke="#1b140f" stroke-width="3"><circle cx="36" cy="58" r="13" fill="#24180f"/><circle cx="108" cy="58" r="13" fill="#24180f"/></g><rect x="78" y="34" width="46" height="26" rx="4" fill="#d4573a"/><circle cx="124" cy="30" r="4" fill="#ffe08a"/><circle cx="46" cy="28" r="7" fill="#e7b48a"/><path d="M44 36c10 4 16 10 16 18" stroke="#1f4a44" stroke-width="6"/></svg>
       <svg class="vehicle jeep" viewBox="0 0 220 84"><rect x="16" y="28" width="176" height="34" rx="8" fill="#c23b32"/><rect x="34" y="34" width="28" height="16" fill="#f4e2b8"/><rect x="68" y="34" width="28" height="16" fill="#f4e2b8"/><rect x="102" y="34" width="28" height="16" fill="#f4e2b8"/><rect x="150" y="18" width="36" height="12" rx="2" fill="#f2d48a"/><circle cx="46" cy="64" r="10" fill="#1b140f"/><circle cx="168" cy="64" r="10" fill="#1b140f"/><circle cx="192" cy="40" r="4" fill="#ffe08a"/><circle cx="24" cy="40" r="3" fill="#ffb0a0"/></svg>
       <svg class="vehicle truck" viewBox="0 0 200 80"><rect x="78" y="30" width="96" height="28" fill="#3e6d78"/><path d="M28 36h52v22H28z" fill="#e6d3a1"/><circle cx="52" cy="62" r="10" fill="#1b140f"/><circle cx="132" cy="62" r="10" fill="#1b140f"/><circle cx="36" cy="42" r="4" fill="#ffe08a"/></svg>
-      <i class="person wave" style="--x:9%;--lane:54%"></i>
-      <i class="person dance bottle" style="--x:20%;--lane:57%"></i>
-      <i class="person point" style="--x:78%;--lane:55%"></i>
-      <i class="person phone" style="--x:88%;--lane:58%"></i>
-      <i class="person cheer" style="--x:30%;--lane:52%"></i>
-      <i class="person walk" style="--x:68%;--lane:53%"></i>
+      <i class="person wave" style="--x:7%;--lane:50%"></i>
+      <i class="person dance bottle" style="--x:16%;--lane:53%"></i>
+      <i class="person seated phone" style="--x:24%;--lane:56%"></i>
+      <i class="person point" style="--x:76%;--lane:50%"></i>
+      <i class="person phone" style="--x:85%;--lane:53%"></i>
+      <i class="person cheer" style="--x:66%;--lane:48%"></i>
+      <i class="person walk" style="--x:31%;--lane:49%"></i>
       <p class="bubble" hidden><b></b><span></span></p>
     </div>
     <div class="festive" aria-hidden="true"><i class="parol"></i><i class="parol right"></i><b class="fruits"></b></div>
@@ -77,16 +79,24 @@
     </div>
     <nav class="dock" aria-label="Salubong" hidden>
       <div class="shells" role="group" aria-label="Paputok">
-        <button type="button" data-shell="0" aria-pressed="true">Singsing</button>
+        <button type="button" data-shell="-1" aria-pressed="true">Halo ✦</button>
+        <button type="button" data-shell="0">Singsing</button>
         <button type="button" data-shell="1">Bulaklak</button>
         <button type="button" data-shell="2">Sangá</button>
-        <button type="button" data-shell="3">Bituin</button>
-        <button type="button" data-shell="4">Sipol</button>
-        <button type="button" data-shell="5">Sunod-sunod</button>
+        <button type="button" data-shell="3">Peony</button>
+        <button type="button" data-shell="4">Palmera</button>
+        <button type="button" data-shell="5">Ulan</button>
+        <button type="button" data-shell="6">Gagamba</button>
+        <button type="button" data-shell="7">Kaluskos</button>
+        <button type="button" data-shell="8">Ikot</button>
+        <button type="button" data-shell="9">Puso</button>
+        <button type="button" data-shell="10">Bituin</button>
+        <button type="button" data-shell="11">Sunod-sunod</button>
       </div>
       <div class="cameras" role="group" aria-label="Anggulo">
         <button type="button" data-camera="street" aria-pressed="true">Kalsada</button>
         <button type="button" data-camera="roof">Bubungan</button>
+        <button type="button" data-camera="side">Gilid</button>
         <button type="button" data-camera="panorama">Paligid</button>
         <button type="button" data-camera="aerial">Taas</button>
         <button type="button" data-camera="free">Malaya</button>
@@ -111,6 +121,14 @@
         <label>Musika <input class="mix-music" type="range" min="0" max="100" value="70" aria-label="Lakas ng musika"></label>
         <label>Paputok <input class="mix-boom" type="range" min="0" max="100" value="80" aria-label="Lakas ng paputok"></label>
         <label>Paligid <input class="mix-town" type="range" min="0" max="100" value="70" aria-label="Lakas ng paligid"></label>
+        <fieldset class="motor-box">
+          <legend>Motor Show</legend>
+          <label><input data-motor="on" type="checkbox"> Bayan ng motor</label>
+          <label>Mode <select data-motor="profile" aria-label="Lakas ng motor show"><option value="normal">Normal Celebration</option><option value="loud" selected>Loud Barangay</option><option value="full">Full Motor Show</option></select></label>
+          <label><input data-motor="continuous" type="checkbox" checked> Tuloy ang rev</label>
+          <label>Moto <input data-motor="motoVol" type="range" min="0" max="100" value="100" aria-label="Lakas ng motor"></label>
+          <label>Kotse <input data-motor="carVol" type="range" min="0" max="100" value="100" aria-label="Lakas ng kotse"></label>
+        </fieldset>
       </div>
     </section>
 

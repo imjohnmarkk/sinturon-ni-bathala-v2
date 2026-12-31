@@ -1,5 +1,6 @@
 import { applyCanvas2d } from "./blood-canvas2d.min.js";
-import { unlock, mute, effect } from "./sound.js";
+import { unlock, mute, effect, volume } from "./sound.js";
+import { unlock as wakeTown, mute as muteTown, volume as townVolume, intensity, cue } from "./neighborhood.js";
 
 const scene = document.querySelector(".scene");
 const get = (selector) => scene.querySelector(selector);
@@ -51,6 +52,33 @@ let lastDraw = -Infinity;
 let drawnProgress = 0;
 let width = 0;
 let height = 0;
+let party = false;
+let selected = 0;
+let camera = "street";
+let lastAuto = 0;
+let autoGap = 1800;
+let lookDrag = null;
+let flashTimer = 0;
+const flashColors = ["#ffd24a", "#ff3b5c", "#3dff8a", "#4aa6ff", "#d06bff", "#ff8a2a"];
+const shellSounds = ["boom", "crackle", "whistle", "burst", "whistle", "rapid"];
+
+function armAudio() {
+  unlock();
+  wakeTown();
+}
+
+function setLoudness(value) {
+  volume(value);
+  townVolume(value);
+}
+
+function pointInSky(event) {
+  const bounds = canvas.getBoundingClientRect();
+  return {
+    x: (event.clientX - bounds.left) / bounds.width * width,
+    y: (event.clientY - bounds.top) / bounds.height * height,
+  };
+}
 
 function say(speaker, line, now = performance.now()) {
   get(".speaker").textContent = speaker;
@@ -74,6 +102,10 @@ function changePhase(next, now) {
         effect("cancel");
         quote.hidden = true;
       }
+      party = false;
+      scene.dataset.party = "off";
+      get(".dock").hidden = true;
+      intensity(0.4);
       label.textContent = "Sindihan!";
       instruction.textContent = "Pindutin nang matagal para sindihan";
       break;
@@ -84,6 +116,10 @@ function changePhase(next, now) {
       break;
     case "show":
       effect("blast");
+      party = true;
+      scene.dataset.party = "on";
+      get(".dock").hidden = false;
+      intensity(1);
       quote.hidden = true;
       cursor = 0;
       reaction = 0;
@@ -92,6 +128,7 @@ function changePhase(next, now) {
       break;
     case "finale":
       effect("finale");
+      intensity(1.2);
       get(".live span").textContent = "00:00 · Bagong Taon";
       break;
     case "report": {
@@ -104,6 +141,7 @@ function changePhase(next, now) {
       get(".share-status").textContent = "";
       quote.hidden = true;
       report.showModal();
+      intensity(1.15);
       effect("chime");
       break;
     }
@@ -136,11 +174,9 @@ function frame(now) {
     }
     if (reachedBoom) {
       effect("blast", phase === "finale" ? 1 : .7);
+      cue(Math.random() < .5 ? "boom" : "crackle", Math.random() * 2 - 1, .55);
       if (!reducedMotion.matches) {
-        landscape.animate(
-          [{ filter: "brightness(1.16) saturate(1.08)" }, { filter: "brightness(1)" }],
-          { duration: 490, easing: "ease-out" },
-        );
+        lightStreet(width * .5, height * .28, Math.floor(elapsed / 1400));
       }
     }
     while (reaction < reactions.length && elapsed >= reactions[reaction][0]) {
@@ -151,6 +187,11 @@ function frame(now) {
       }
     }
   }
+  if (party && (phase === "show" || phase === "finale" || phase === "report") && now - lastAuto > (phase === "report" ? autoGap : 2600)) {
+    lastAuto = now;
+    autoGap = reducedMotion.matches ? 2200 : 850 + Math.random() * 1100;
+    launch(Math.floor(Math.random() * 6), width * (.12 + Math.random() * .76), height * (.08 + Math.random() * .34), true);
+  }
   const length = result & 0xffff;
   if (length) applyCanvas2d(canvas, new Uint8Array(wasm.memory.buffer, canvasBuffer, length));
   requestAnimationFrame(frame);
@@ -158,7 +199,7 @@ function frame(now) {
 
 ignite.addEventListener("pointerdown", (event) => {
   if (phase !== "idle" || activePointer !== null || event.button !== 0) return;
-  unlock();
+  armAudio();
   activePointer = event.pointerId;
   ignite.setPointerCapture(activePointer);
   input(hold);
@@ -175,7 +216,7 @@ ignite.addEventListener("keydown", (event) => {
   if (event.code !== "Space" && event.code !== "Enter") return;
   event.preventDefault();
   if (!event.repeat && phase === "idle") {
-    unlock();
+    armAudio();
     input(hold);
   }
 });
@@ -187,13 +228,13 @@ ignite.addEventListener("keyup", (event) => {
 ignite.addEventListener("blur", () => { if (wasm && activePointer === null) input(release); });
 ignite.addEventListener("click", (event) => {
   if (event.detail === 0 && phase === "idle") {
-    unlock();
+    armAudio();
     input(auto);
   }
 });
 noHold.addEventListener("click", () => {
   if (phase !== "idle") return;
-  unlock();
+  armAudio();
   input(auto);
 });
 function releaseWhenAway() {
@@ -209,29 +250,96 @@ document.addEventListener("visibilitychange", () => {
 sound.addEventListener("click", () => {
   muted = !muted;
   mute(muted);
-  if (!muted) unlock();
+  muteTown(muted);
+  if (!muted) armAudio();
   sound.setAttribute("aria-pressed", String(muted));
   sound.querySelector("span").textContent = muted ? "Naka-mute" : "Tunog";
 });
+get(".volume input").addEventListener("input", (event) => {
+  armAudio();
+  setLoudness(event.target.value / 100);
+});
 for (const [i, button] of [...scene.querySelectorAll(".hotspot")].entries()) {
   button.addEventListener("click", () => {
-    unlock();
+    armAudio();
     effect("chime");
     say(...discoveries[i]);
   });
 }
-canvas.addEventListener("pointerdown", (event) => {
-  if (phase !== "show" && phase !== "finale") return;
-  const bounds = canvas.getBoundingClientRect();
-  const y = event.clientY - bounds.top;
-  if (y > bounds.height * .69 || performance.now() - lastSparkAt < 100) return;
+function lightStreet(x, y, kind) {
+  scene.style.setProperty("--flash", flashColors[kind % flashColors.length]);
+  scene.style.setProperty("--flash-x", `${(x / Math.max(width, 1)) * 100}%`);
+  scene.style.setProperty("--flash-y", `${(y / Math.max(height, 1)) * 100}%`);
+  scene.style.setProperty("--flash-a", reducedMotion.matches ? "0.34" : "0.78");
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => scene.style.setProperty("--flash-a", "0"), 520);
+  if (!reducedMotion.matches) {
+    landscape.animate(
+      [{ filter: "brightness(1.42) saturate(1.28)" }, { filter: "brightness(1) saturate(1)" }],
+      { duration: 460, easing: "ease-out" },
+    );
+  }
+}
+function launch(kind, x, y, ambient = false) {
+  input(10 + kind, x, y);
+  lightStreet(x, y, kind);
+  cue(shellSounds[kind], x / Math.max(width, 1) * 2 - 1, ambient ? .62 : .28);
+  if (!ambient) {
+    sparks++;
+    effect(kind === 4 ? "spark" : "blast", .55);
+  }
+}
+function tryLaunch(event) {
+  if (phase !== "show" && phase !== "finale" && phase !== "report") return;
+  const { x, y } = pointInSky(event);
+  if (y > height * .64 || y < 8 || performance.now() - lastSparkAt < 90) return;
   lastSparkAt = performance.now();
-  input(spark, event.clientX - bounds.left, y);
-  sparks++;
-  effect("spark");
+  armAudio();
+  launch(selected, x, y);
+}
+canvas.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0) return;
+  if (camera === "free") {
+    lookDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, ox: Number.parseFloat(getComputedStyle(scene).getPropertyValue("--look-x")) || 0, oy: Number.parseFloat(getComputedStyle(scene).getPropertyValue("--look-y")) || 0 };
+    canvas.setPointerCapture(event.pointerId);
+    return;
+  }
+  tryLaunch(event);
+});
+canvas.addEventListener("pointermove", (event) => {
+  if (!lookDrag || event.pointerId !== lookDrag.id) return;
+  const dx = event.clientX - lookDrag.x;
+  const dy = event.clientY - lookDrag.y;
+  if (Math.hypot(dx, dy) > 8) lookDrag.moved = true;
+  scene.style.setProperty("--look-x", `${Math.max(-180, Math.min(180, lookDrag.ox + dx))}px`);
+  scene.style.setProperty("--look-y", `${Math.max(-120, Math.min(140, lookDrag.oy + dy))}px`);
+});
+canvas.addEventListener("pointerup", (event) => {
+  if (!lookDrag || event.pointerId !== lookDrag.id) return;
+  const moved = lookDrag.moved;
+  lookDrag = null;
+  if (!moved) tryLaunch(event);
+});
+scene.addEventListener("click", (event) => {
+  const shell = event.target.closest("[data-shell]");
+  if (shell) {
+    selected = Number(shell.dataset.shell);
+    for (const button of scene.querySelectorAll("[data-shell]")) button.setAttribute("aria-pressed", String(button === shell));
+    armAudio();
+    return;
+  }
+  const nextCamera = event.target.closest("[data-camera]");
+  if (!nextCamera) return;
+  camera = nextCamera.dataset.camera;
+  scene.dataset.camera = camera;
+  if (camera !== "free") {
+    scene.style.removeProperty("--look-x");
+    scene.style.removeProperty("--look-y");
+  }
+  for (const button of scene.querySelectorAll("[data-camera]")) button.setAttribute("aria-pressed", String(button === nextCamera));
 });
 function reset() {
-  unlock();
+  armAudio();
   effect("replay");
   activePointer = null;
   input(replay);
@@ -241,7 +349,18 @@ function reset() {
   changePhase("idle", performance.now());
   ignite.focus({ preventScroll: true });
 }
-report.addEventListener("cancel", (event) => { event.preventDefault(); reset(); });
+function stay() {
+  armAudio();
+  intensity(1.25);
+  report.close();
+  get(".dock").hidden = false;
+  scene.dataset.party = "on";
+  party = true;
+  instruction.textContent = "Pumili ng paputok, tapikin ang langit. Hindi pa tapos ang salubong.";
+}
+report.addEventListener("cancel", (event) => { event.preventDefault(); stay(); });
+get(".stay").addEventListener("click", stay);
+get(".again").addEventListener("click", reset);
 get(".replay").addEventListener("click", reset);
 get(".share").addEventListener("click", async () => {
   const url = new URL(location.pathname, location.origin).href;
@@ -269,7 +388,12 @@ async function start() {
   };
   new ResizeObserver(resize).observe(canvas);
   resize();
-  if (muted) mute(true);
+  if (muted) {
+    mute(true);
+    muteTown(true);
+  }
+  setLoudness(get(".volume input").value / 100);
+  intensity(0.4);
   frame(performance.now());
   label.textContent = "Sindihan!";
   for (const button of scene.querySelectorAll("button:disabled")) button.disabled = false;

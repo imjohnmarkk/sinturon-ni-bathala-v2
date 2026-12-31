@@ -15,19 +15,25 @@
   <script type="module" src="game.js"></script>
 </head>
 <body>
-  <main class="scene" data-phase="idle">
+  <main class="scene" data-phase="idle" data-camera="street">
     <div class="landscape" aria-hidden="true"></div>
     <div class="wash" aria-hidden="true"></div>
+    <div class="lamp" aria-hidden="true"></div>
     <canvas id="sky" aria-hidden="true"></canvas>
     <div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="traffic" aria-hidden="true"><i class="bike"></i><i class="bike far"></i><i class="car"></i></div>
+    <div class="festive" aria-hidden="true"><i class="parol"></i><i class="parol right"></i><b class="fruits"></b></div>
     <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
     <header class="mast">
       <div class="identity"><img src="selyo.svg" alt="" width="40" height="40"><span>Sitio Maligaya<small>Bisporas ng Bagong Taon</small></span></div>
-      <button type="button" class="sound" aria-pressed="false" aria-label="I-mute ang tunog">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="waves" d="M16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/><path class="slash" d="m16 9 5 6m0-6-5 6"/></svg>
-        <span>Tunog</span>
-      </button>
+      <div class="audio-controls">
+        <label class="volume">Lakas <input type="range" min="0" max="100" value="80" aria-label="Lakas ng tunog"></label>
+        <button type="button" class="sound" aria-pressed="false" aria-label="I-mute ang tunog">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="waves" d="M16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/><path class="slash" d="m16 9 5 6m0-6-5 6"/></svg>
+          <span>Tunog</span>
+        </button>
+      </div>
     </header>
 
     <section class="title" aria-labelledby="title">
@@ -57,6 +63,25 @@
       <p id="instruction">Pindutin nang matagal para sindihan</p>
       <button type="button" class="no-hold" disabled>Sindihan sa isang pindot</button>
     </div>
+    <nav class="dock" aria-label="Salubong" hidden>
+      <div class="shells" role="group" aria-label="Paputok">
+        <button type="button" data-shell="0" aria-pressed="true">Singsing</button>
+        <button type="button" data-shell="1">Bulaklak</button>
+        <button type="button" data-shell="2">Sangá</button>
+        <button type="button" data-shell="3">Bituin</button>
+        <button type="button" data-shell="4">Sipol</button>
+        <button type="button" data-shell="5">Sunod-sunod</button>
+      </div>
+      <div class="cameras" role="group" aria-label="Anggulo">
+        <button type="button" data-camera="street" aria-pressed="true">Kalsada</button>
+        <button type="button" data-camera="roof">Bubungan</button>
+        <button type="button" data-camera="panorama">Paligid</button>
+        <button type="button" data-camera="aerial">Taas</button>
+        <button type="button" data-camera="free">Malaya</button>
+        <button type="button" data-camera="cinema">Sine</button>
+        <button type="button" class="again">Ulitin ang countdown</button>
+      </div>
+    </nav>
 
     <footer class="status" aria-hidden="true"><span>✦ &nbsp; Purok 07</span><span class="live"><i></i> <span>23:59 · Bisporas</span></span></footer>
     <noscript><p class="startup-error">I-enable ang JavaScript para makasali sa salubong.</p></noscript>
@@ -70,7 +95,7 @@
         <div><dt>Saksi</dt><dd class="witness"></dd></div>
         <div><dt>Kislap</dt><dd class="spark-count"></dd></div></dl>
       <div class="award"><b aria-hidden="true">✶</b><div><small>Bagong titulo</small><strong></strong></div></div>
-      <div class="report-actions"><button type="button" class="replay" autofocus>↻ &nbsp; Ulitin</button><button type="button" class="share">Kopyahin ang link</button></div>
+      <div class="report-actions"><button type="button" class="stay">Magdiwang pa</button><button type="button" class="replay" autofocus>↻ &nbsp; Ulitin</button><button type="button" class="share">Kopyahin ang link</button></div>
       <p class="share-status" role="status"></p>
     </dialog>
   </main>

@@ -7,6 +7,7 @@ const MASTER = 0.6;
 
 let ctx = null;
 let master = null;
+let level = 1;
 let sfxBus = null;
 let ambienceBus = null;
 let noiseBuf = null;
@@ -140,21 +141,26 @@ export async function unlock() {
   }
 }
 
+function applyMaster() {
+  if (!master || !ctx) return;
+  try {
+    const target = muted ? 0 : MASTER * level;
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setTargetAtTime(target, ctx.currentTime, 0.04);
+  } catch (_) {}
+}
+
+export function volume(value) {
+  const next = Number(value);
+  level = clamp(Number.isFinite(next) ? next : level, 0, 1);
+  applyMaster();
+  return level;
+}
+
 export function mute(isMuted) {
   muted = !!isMuted;
-  if (!ctx) return muted;
-  try {
-    const t = ctx.currentTime;
-    const g = master.gain;
-    g.cancelScheduledValues(t);
-    if (muted) {
-      g.setTargetAtTime(0, t, 0.035);
-      g.setValueAtTime(0, t + 0.3);
-    } else {
-      g.setTargetAtTime(MASTER, t, 0.05);
-      kick();
-    }
-  } catch (_) {}
+  applyMaster();
+  if (!muted) kick();
   return muted;
 }
 
@@ -163,53 +169,7 @@ export function mute(isMuted) {
 function startAmbience() {
   if (ambienceStarted || !ctx || ctx.state !== 'running') return;
   ambienceStarted = true;
-  const t = ctx.currentTime;
-  const src = noise(t, true);
-
-  // Low neighborhood hum.
-  const lp = ctx.createBiquadFilter();
-  lp.type = 'lowpass';
-  lp.frequency.value = rand(240, 300);
-  lp.Q.value = 0.5;
-  const bed = ctx.createGain();
-  bed.gain.value = 0.05;
-  chain(src, lp, bed, ambienceBus);
-
-  // Soft night air.
-  const bp = ctx.createBiquadFilter();
-  bp.type = 'bandpass';
-  bp.frequency.value = rand(680, 860);
-  bp.Q.value = 0.7;
-  const air = ctx.createGain();
-  air.gain.value = 0.02;
-  chain(src, bp, air, ambienceBus);
-
-  // Faint far-off hiss.
-  const hp = ctx.createBiquadFilter();
-  hp.type = 'bandpass';
-  hp.frequency.value = rand(3200, 3800);
-  hp.Q.value = 0.7;
-  const hiss = ctx.createGain();
-  hiss.gain.value = 0.0035;
-  chain(src, hp, hiss, ambienceBus);
-
-  // Sub-audio LFOs make the bed breathe slowly.
-  const l1 = ctx.createOscillator();
-  l1.frequency.value = rand(0.05, 0.09);
-  const d1 = ctx.createGain();
-  d1.gain.value = 0.008;
-  l1.connect(d1);
-  d1.connect(air.gain);
-  l1.start(t);
-  const l2 = ctx.createOscillator();
-  l2.frequency.value = rand(0.03, 0.06);
-  const d2 = ctx.createGain();
-  d2.gain.value = 0.011;
-  l2.connect(d2);
-  d2.connect(bed.gain);
-  l2.start(t);
-
-  scheduleAmbience(rand(1400, 2800));
+  // No looping noise bed. The old hum, air, and hiss read as a fan.
 }
 
 function scheduleAmbience(delay) {
@@ -220,9 +180,7 @@ function scheduleAmbience(delay) {
     const hidden = typeof document !== 'undefined' && document.hidden;
     if (live() && !muted && !hidden) {
       const pick = Math.random();
-      if (pick < 0.7) cricketCluster();
-      else if (pick < 0.86) tricyclePass();
-      else nightGust();
+      if (pick < 0.35) cricketCluster();
       scheduleAmbience(rand(1700, 4300));
     } else {
       scheduleAmbience(rand(1400, 2800));
@@ -461,7 +419,7 @@ function blastAt(t, s, panV, tail) {
   lp.frequency.exponentialRampToValueAtTime(rand(110, 170), t + rand(0.45, 0.72));
   const g = ctx.createGain();
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.42 * amp, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.55 * amp, t + 0.008);
   g.gain.exponentialRampToValueAtTime(0.0001, t + rand(0.55, 0.82));
   chain(n, lp, g, pan(panV * 0.5), sfxBus);
   stop(n, t + 1);
@@ -473,7 +431,7 @@ function blastAt(t, s, panV, tail) {
   o.frequency.exponentialRampToValueAtTime(rand(32, 42), t + 0.24);
   const tg = ctx.createGain();
   tg.gain.setValueAtTime(0.0001, t);
-  tg.gain.exponentialRampToValueAtTime(0.36 * amp, t + 0.008);
+  tg.gain.exponentialRampToValueAtTime(0.5 * amp, t + 0.008);
   tg.gain.exponentialRampToValueAtTime(0.0001, t + rand(0.28, 0.38));
   chain(o, tg, sfxBus);
   o.start(t);

@@ -1,0 +1,282 @@
+import { applyCanvas2d } from "./blood-canvas2d.min.js";
+import { unlock, mute, effect } from "./sound.js";
+
+const scene = document.querySelector(".scene");
+const get = (selector) => scene.querySelector(selector);
+const canvas = get("#sky");
+const landscape = get(".landscape");
+const ignite = get(".ignite");
+const label = get(".ignite-label span");
+const meter = get(".meter");
+const noHold = get(".no-hold");
+const instruction = get("#instruction");
+const quote = get(".quote");
+const greeting = get(".greeting");
+const sound = get(".sound");
+const report = get(".report");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+const phases = ["idle", "charging", "show", "finale", "report"];
+const release = 0, hold = 1, spark = 2, replay = 3, auto = 4;
+const reactions = [
+  [450, "Nanay", "Yung lumpia! Takpan n’yo, papasukan ng 2026!"],
+  [4700, "Kuya Jun", "Pahinaan n’yo ’yan! Ako na next sa videoke."],
+  [8850, "Aling Nena", "Akala ko brownout. Nag-day mode lang pala."],
+  [14800, "Kapitbahay", "Ma, pati mga bituin nakiki-talón!"],
+];
+const booms = [420, 1250, 2710, 4090, 5700, 7450, 8830, 10500, 12000, 13700, 15100, 17200];
+const discoveries = [
+  ["Aling Nena", "May torotot pa. Yung sukli, kendi na lang ha?"],
+  ["Kuya Jun", "I-reserve mo ’ko sa videoke. Pangatlong last song ko na ’to."],
+];
+const awards = [
+  ["Marites, inter-barangay division. Naka-zoom pa.", "Certified Bituin ng Purok"],
+  ["Si Kuya Jun. Nag-100 daw kahit naka-mute ang mic.", "Barangay Certified: Walang Kupas"],
+  ["Si Tita Baby. Sinama na sa family group chat.", "Official Tagasindi ng 2027"],
+];
+let wasm;
+let handle;
+let canvasBuffer;
+const canvasCapacity = 65535;
+let phase = "idle";
+let muted = false;
+let cursor = 0;
+let reaction = 0;
+let quoteUntil = 0;
+let rounds = Math.floor(Math.random() * awards.length);
+let activePointer = null;
+let lastSparkAt = -Infinity;
+let sparks = 0;
+let lastDraw = -Infinity;
+let drawnProgress = 0;
+let width = 0;
+let height = 0;
+
+function say(speaker, line, now = performance.now()) {
+  get(".speaker").textContent = speaker;
+  quote.querySelector("p").textContent = line;
+  quote.hidden = false;
+  quoteUntil = now + 3400;
+}
+
+function input(action, x = 0, y = 0) {
+  wasm.snb_input(handle, action, performance.now(), x, y);
+}
+
+function changePhase(next, now) {
+  const previous = phase;
+  phase = next;
+  scene.dataset.phase = next;
+  greeting.hidden = next !== "finale";
+  switch (next) {
+    case "idle":
+      if (previous === "charging") {
+        effect("cancel");
+        quote.hidden = true;
+      }
+      label.textContent = "Sindihan!";
+      instruction.textContent = "Pindutin nang matagal para sindihan";
+      break;
+    case "charging":
+      effect("charge");
+      label.textContent = "Kapit lang…";
+      say("Aling Nena", "Ay, teka. Ipasok n’yo muna ’yung sinampay!", now);
+      break;
+    case "show":
+      effect("blast");
+      quote.hidden = true;
+      cursor = 0;
+      reaction = 0;
+      sparks = 0;
+      instruction.textContent = "Tapikin ang langit para sa dagdag na kislap ✦";
+      break;
+    case "finale":
+      effect("finale");
+      get(".live span").textContent = "00:00 · Bagong Taon";
+      break;
+    case "report": {
+      const [witness, award] = awards[rounds++ % awards.length];
+      get(".witness").textContent = witness;
+      get(".spark-count").textContent = sparks
+        ? `${sparks} dagdag na kislap mula sa ’yo.`
+        : "Sagot muna ng barangay.";
+      get(".award strong").textContent = sparks >= 5 ? "Bituin Distributor ng Purok" : award;
+      get(".share-status").textContent = "";
+      quote.hidden = true;
+      report.showModal();
+      effect("chime");
+      break;
+    }
+  }
+}
+
+function frame(now) {
+  if (now - lastDraw < (reducedMotion.matches ? 64 : 24)) {
+    requestAnimationFrame(frame);
+    return;
+  }
+  lastDraw = now;
+  const result = wasm.snb_frame(handle, now, width, height, Number(reducedMotion.matches), canvasBuffer, canvasCapacity);
+  const state = result >>> 16;
+  const next = phases[Math.floor(state / 1000)];
+  if (next !== phase) changePhase(next, now);
+  const progress = phase === "charging" ? state % 1000 : 0;
+  if (progress !== drawnProgress) {
+    drawnProgress = progress;
+    meter.style.transform = `scaleX(${progress / 100})`;
+    scene.style.setProperty("--charge-light", String(.16 + progress * .004));
+  }
+  if (!quote.hidden && now >= quoteUntil) quote.hidden = true;
+
+  if (phase === "show" || phase === "finale") {
+    const elapsed = wasm.snb_elapsed(handle);
+    let reachedBoom = false;
+    while (cursor < booms.length && elapsed >= booms[cursor]) {
+      reachedBoom = elapsed - booms[cursor++] < 350;
+    }
+    if (reachedBoom) {
+      effect("blast", phase === "finale" ? 1 : .7);
+      if (!reducedMotion.matches) {
+        landscape.animate(
+          [{ filter: "brightness(1.16) saturate(1.08)" }, { filter: "brightness(1)" }],
+          { duration: 490, easing: "ease-out" },
+        );
+      }
+    }
+    while (reaction < reactions.length && elapsed >= reactions[reaction][0]) {
+      const [time, speaker, line] = reactions[reaction++];
+      if (elapsed - time < 900) {
+        say(speaker, line, now);
+        effect("chime");
+      }
+    }
+  }
+  const length = result & 0xffff;
+  if (length) applyCanvas2d(canvas, new Uint8Array(wasm.memory.buffer, canvasBuffer, length));
+  requestAnimationFrame(frame);
+}
+
+ignite.addEventListener("pointerdown", (event) => {
+  if (phase !== "idle" || activePointer !== null || event.button !== 0) return;
+  unlock();
+  activePointer = event.pointerId;
+  ignite.setPointerCapture(activePointer);
+  input(hold);
+});
+function releasePointer(event) {
+  if (event.pointerId !== activePointer) return;
+  activePointer = null;
+  input(release);
+}
+for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  ignite.addEventListener(event, releasePointer);
+}
+ignite.addEventListener("keydown", (event) => {
+  if (event.code !== "Space" && event.code !== "Enter") return;
+  event.preventDefault();
+  if (!event.repeat && phase === "idle") {
+    unlock();
+    input(hold);
+  }
+});
+ignite.addEventListener("keyup", (event) => {
+  if (event.code !== "Space" && event.code !== "Enter") return;
+  event.preventDefault();
+  input(release);
+});
+ignite.addEventListener("blur", () => { if (wasm && activePointer === null) input(release); });
+ignite.addEventListener("click", (event) => {
+  if (event.detail === 0 && phase === "idle") {
+    unlock();
+    input(auto);
+  }
+});
+noHold.addEventListener("click", () => {
+  if (phase !== "idle") return;
+  unlock();
+  input(auto);
+});
+function releaseWhenAway() {
+  if (!wasm) return;
+  activePointer = null;
+  input(release);
+}
+window.addEventListener("blur", releaseWhenAway);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) releaseWhenAway();
+});
+
+sound.addEventListener("click", () => {
+  muted = !muted;
+  mute(muted);
+  if (!muted) unlock();
+  sound.setAttribute("aria-pressed", String(muted));
+  sound.querySelector("span").textContent = muted ? "Naka-mute" : "Tunog";
+});
+for (const [i, button] of [...scene.querySelectorAll(".hotspot")].entries()) {
+  button.addEventListener("click", () => {
+    unlock();
+    effect("chime");
+    say(...discoveries[i]);
+  });
+}
+canvas.addEventListener("pointerdown", (event) => {
+  if (phase !== "show" && phase !== "finale") return;
+  const bounds = canvas.getBoundingClientRect();
+  const y = event.clientY - bounds.top;
+  if (y > bounds.height * .69 || performance.now() - lastSparkAt < 100) return;
+  lastSparkAt = performance.now();
+  input(spark, event.clientX - bounds.left, y);
+  sparks++;
+  effect("spark");
+});
+function reset() {
+  unlock();
+  effect("replay");
+  activePointer = null;
+  input(replay);
+  report.close();
+  quote.hidden = true;
+  get(".live span").textContent = "23:59 · Bisporas";
+  changePhase("idle", performance.now());
+  ignite.focus({ preventScroll: true });
+}
+report.addEventListener("cancel", (event) => { event.preventDefault(); reset(); });
+get(".replay").addEventListener("click", reset);
+get(".share").addEventListener("click", async () => {
+  const url = new URL(location.pathname, location.origin).href;
+  const status = get(".share-status");
+  try {
+    await navigator.clipboard.writeText(url);
+    status.textContent = "Nakopya na. Send na sa family GC!";
+  } catch {
+    status.textContent = url;
+  }
+});
+
+async function start() {
+  const response = await fetch("./sky.wasm");
+  if (!response.ok) throw new Error(`sky.wasm: HTTP ${response.status}`);
+  const { instance } = await WebAssembly.instantiate(await response.arrayBuffer());
+  wasm = instance.exports;
+  wasm.__wasm_call_ctors?.();
+  canvasBuffer = wasm.blood_alloc(canvasCapacity, 16);
+  if (!canvasBuffer) throw new Error("Could not allocate the Canvas 2D buffer");
+  handle = wasm.snb_init();
+  const resize = () => {
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+  };
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+  if (muted) mute(true);
+  frame(performance.now());
+  label.textContent = "Sindihan!";
+  for (const button of scene.querySelectorAll("button:disabled")) button.disabled = false;
+}
+
+start().catch((error) => {
+  console.error(error);
+  scene.dataset.phase = "error";
+  get(".startup-error").hidden = false;
+});

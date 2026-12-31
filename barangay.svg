@@ -1,0 +1,338 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#04031a"/>
+    <stop offset="0.45" stop-color="#0d0a2c"/>
+    <stop offset="0.8" stop-color="#1c1442"/>
+    <stop offset="1" stop-color="#2c1c47"/>
+  </linearGradient>
+  <radialGradient id="horizonGlow" cx="800" cy="552" r="760" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#7a4326" stop-opacity="0.42"/>
+    <stop offset="0.5" stop-color="#4a2a44" stop-opacity="0.22"/>
+    <stop offset="1" stop-color="#2c1c47" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="road" x1="0" y1="545" x2="0" y2="1000" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#14202b"/>
+    <stop offset="0.45" stop-color="#0e1922"/>
+    <stop offset="1" stop-color="#070d14"/>
+  </linearGradient>
+  <linearGradient id="wallWarm" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#4b4a46"/>
+    <stop offset="1" stop-color="#5d5546"/>
+  </linearGradient>
+  <linearGradient id="wallTeal" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#2c4247"/>
+    <stop offset="1" stop-color="#3a5153"/>
+  </linearGradient>
+  <pattern id="corrugated" width="14" height="14" patternUnits="userSpaceOnUse">
+    <rect width="14" height="14" fill="#33474e"/>
+    <rect width="5" height="14" fill="#3c535a"/>
+    <rect x="10" width="4" height="14" fill="#2a3b41"/>
+  </pattern>
+  <pattern id="tiles" width="26" height="16" patternUnits="userSpaceOnUse">
+    <rect width="26" height="16" fill="#5a3a30"/>
+    <path d="M0 15 Q13 8 26 15" fill="none" stroke="#6d473a" stroke-width="3"/>
+    <path d="M-13 15 Q0 8 13 15" fill="none" stroke="#4a2f28" stroke-width="2"/>
+  </pattern>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
+    <feColorMatrix in="n" type="saturate" values="0"/>
+  </filter>
+  <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="10"/>
+  </filter>
+  <filter id="tinyGlow" x="-80%" y="-80%" width="260%" height="260%">
+    <feGaussianBlur stdDeviation="4"/>
+  </filter>
+  <g id="flagA"><path d="M0 0 L16 0 L8 22 Z" fill="#ffb84d"/></g>
+  <g id="flagB"><path d="M0 0 L16 0 L8 22 Z" fill="#37a89c"/></g>
+  <g id="flagC"><path d="M0 0 L16 0 L8 22 Z" fill="#f2e7cd"/></g>
+  <g id="flagD"><path d="M0 0 L16 0 L8 22 Z" fill="#d95b3f"/></g>
+</defs>
+
+<!-- ============ SKY (top ~50%) ============ -->
+<rect x="0" y="0" width="1600" height="560" fill="url(#sky)"/>
+<rect x="0" y="280" width="1600" height="280" fill="url(#horizonGlow)"/>
+
+<!-- stars (sparse over the title zone x640-960 / y80-320) -->
+<g fill="#e9e4ff">
+  <circle cx="90" cy="70" r="2" opacity="0.8"/><circle cx="210" cy="150" r="1.5" opacity="0.6"/>
+  <circle cx="330" cy="60" r="1.8" opacity="0.7"/><circle cx="440" cy="210" r="1.4" opacity="0.5"/>
+  <circle cx="150" cy="300" r="1.6" opacity="0.55"/><circle cx="520" cy="110" r="2" opacity="0.75"/>
+  <circle cx="600" cy="260" r="1.3" opacity="0.4"/><circle cx="700" cy="90" r="1.5" opacity="0.45"/>
+  <circle cx="860" cy="60" r="1.6" opacity="0.5"/><circle cx="960" cy="140" r="1.3" opacity="0.35"/>
+  <circle cx="1040" cy="70" r="2" opacity="0.8"/><circle cx="1140" cy="180" r="1.5" opacity="0.6"/>
+  <circle cx="1250" cy="90" r="1.7" opacity="0.7"/><circle cx="1360" cy="230" r="1.4" opacity="0.5"/>
+  <circle cx="1470" cy="120" r="1.9" opacity="0.75"/><circle cx="1540" cy="320" r="1.5" opacity="0.55"/>
+  <circle cx="80" cy="420" r="1.5" opacity="0.4"/><circle cx="390" cy="360" r="1.4" opacity="0.4"/>
+  <circle cx="1210" cy="330" r="1.5" opacity="0.45"/><circle cx="1430" cy="420" r="1.4" opacity="0.4"/>
+  <circle cx="620" cy="400" r="1.3" opacity="0.35"/><circle cx="990" cy="380" r="1.3" opacity="0.35"/>
+</g>
+<g fill="#fff7dd" opacity="0.9">
+  <circle cx="275" cy="185" r="2.4"/><circle cx="1305" cy="155" r="2.4"/>
+</g>
+
+<!-- ============ DISTANT SKYLINE (quiet, dark) ============ -->
+<g fill="#08071e">
+  <rect x="0" y="500" width="1600" height="60"/>
+  <path d="M0 505 L60 505 L60 470 L120 470 L120 490 L200 490 L200 462 L268 462 L268 500 L340 500 L340 476 L420 476 L420 496 L500 496 L500 468 L565 468 L565 500 L640 500 L640 482 L715 482 L715 505 L800 505 L800 470 L870 470 L870 494 L950 494 L950 464 L1030 464 L1030 498 L1110 498 L1110 474 L1190 474 L1190 500 L1270 500 L1270 466 L1350 466 L1350 492 L1430 492 L1430 470 L1520 470 L1520 496 L1600 496 L1600 560 L0 560 Z"/>
+</g>
+<g fill="#060518">
+  <path d="M150 470 q14 -34 30 0 q-8 -12 -30 0"/>
+  <rect x="162" y="462" width="5" height="26"/>
+  <path d="M1345 466 q16 -38 34 0 q-9 -13 -34 0"/>
+  <rect x="1359" y="458" width="5" height="30"/>
+  <rect x="676" y="446" width="4" height="38"/>
+  <path d="M666 452 h24 v6 h-24 z"/>
+  <rect x="1004" y="440" width="26" height="26" rx="3"/>
+  <rect x="1014" y="466" width="6" height="22"/>
+  <circle cx="1017" cy="434" r="12"/>
+</g>
+<g fill="#0a0924">
+  <path d="M0 528 q120 -26 260 -8 q160 20 320 -4 q180 -26 340 2 q160 26 340 -6 q180 -30 340 4 L1600 560 L0 560 Z"/>
+</g>
+
+<!-- ============ LEFT BLOCK: TINDAHAN NI ALING NENA (x~330) ============ -->
+<!-- tall concrete house behind -->
+<g>
+  <path d="M40 430 L250 430 L250 660 L40 660 Z" fill="#3f4147"/>
+  <path d="M30 430 L145 392 L262 430 Z" fill="url(#tiles)"/>
+  <rect x="70" y="470" width="46" height="58" fill="#141a26"/>
+  <rect x="74" y="474" width="38" height="50" fill="#ffb84d" opacity="0.85"/>
+  <rect x="74" y="474" width="38" height="50" fill="#ffd893" opacity="0.35" filter="url(#softGlow)"/>
+  <rect x="160" y="470" width="46" height="58" fill="#141a26"/>
+  <rect x="164" y="474" width="38" height="50" fill="#e9a33f" opacity="0.7"/>
+  <rect x="70" y="560" width="46" height="60" fill="#10151f"/>
+  <rect x="160" y="560" width="46" height="60" fill="#10151f"/>
+  <rect x="40" y="640" width="210" height="20" fill="#0d2a2e"/>
+</g>
+
+<!-- the sari-sari storefront -->
+<g>
+  <rect x="238" y="462" width="300" height="222" fill="url(#wallWarm)"/>
+  <path d="M226 462 L388 424 L550 462 Z" fill="url(#corrugated)"/>
+  <path d="M226 462 L388 424 L550 462" fill="none" stroke="#22333a" stroke-width="6"/>
+  <!-- sign board -->
+  <rect x="252" y="486" width="272" height="46" rx="6" fill="#171430" stroke="#3a2f22" stroke-width="3"/>
+  <text x="388" y="517" font-family="Georgia, 'Times New Roman', serif" font-size="27" font-weight="bold" fill="#ffca6a" text-anchor="middle" letter-spacing="1">TINDAHAN NI ALING NENA</text>
+  <rect x="252" y="486" width="272" height="46" rx="6" fill="#ffca6a" opacity="0.14" filter="url(#softGlow)"/>
+  <!-- awning -->
+  <path d="M244 540 L532 540 L546 574 L232 574 Z" fill="#2f6f6b"/>
+  <path d="M244 540 L532 540 L546 574 L232 574 Z" fill="none" stroke="#17383a" stroke-width="4"/>
+  <g fill="#f2e7cd" opacity="0.85">
+    <path d="M276 540 L304 540 L310 574 L270 574 Z"/>
+    <path d="M356 540 L384 540 L388 574 L350 574 Z"/>
+    <path d="M436 540 L464 540 L470 574 L430 574 Z"/>
+    <path d="M516 540 L532 540 L540 574 L512 574 Z"/>
+  </g>
+  <!-- window with goods -->
+  <rect x="266" y="590" width="150" height="86" fill="#12161f"/>
+  <rect x="272" y="596" width="138" height="74" fill="#3a2f20"/>
+  <rect x="272" y="596" width="138" height="74" fill="#ffb84d" opacity="0.28"/>
+  <g fill="#ffd893" opacity="0.9">
+    <rect x="280" y="604" width="10" height="22" rx="3"/><rect x="296" y="604" width="10" height="22" rx="3"/>
+    <rect x="312" y="608" width="10" height="18" rx="3"/><rect x="330" y="602" width="14" height="26" rx="3"/>
+    <rect x="350" y="606" width="10" height="20" rx="3"/><rect x="366" y="604" width="10" height="22" rx="3"/>
+    <rect x="382" y="608" width="10" height="18" rx="3"/>
+  </g>
+  <g fill="#c9b583" opacity="0.8">
+    <rect x="280" y="640" width="124" height="7"/><rect x="280" y="656" width="124" height="7"/>
+  </g>
+  <rect x="272" y="596" width="138" height="74" fill="#ffb84d" opacity="0.18" filter="url(#softGlow)"/>
+  <!-- doorway -->
+  <rect x="440" y="586" width="84" height="98" fill="#0e1219"/>
+  <rect x="446" y="592" width="72" height="92" fill="#2b2417"/>
+  <rect x="446" y="592" width="72" height="92" fill="#ffb84d" opacity="0.2"/>
+  <rect x="474" y="592" width="6" height="92" fill="#0e1219"/>
+  <!-- hanging snack packs -->
+  <g fill="#ffd893" opacity="0.85">
+    <rect x="452" y="600" width="9" height="16" rx="2"/><rect x="465" y="604" width="9" height="16" rx="2"/>
+    <rect x="490" y="600" width="9" height="16" rx="2"/><rect x="503" y="606" width="9" height="16" rx="2"/>
+  </g>
+  <rect x="238" y="668" width="300" height="16" fill="#0d2a2e"/>
+</g>
+
+<!-- plants by the store -->
+<g>
+  <path d="M206 690 h44 l-6 -44 h-32 Z" fill="#7a4a33"/>
+  <g fill="#2c6b52">
+    <ellipse cx="228" cy="626" rx="9" ry="22"/><ellipse cx="214" cy="636" rx="8" ry="16" transform="rotate(-28 214 636)"/>
+    <ellipse cx="242" cy="636" rx="8" ry="16" transform="rotate(28 242 636)"/>
+  </g>
+  <path d="M548 690 h40 l-5 -38 h-30 Z" fill="#6d4a33"/>
+  <g fill="#1f4a3e">
+    <ellipse cx="568" cy="638" rx="8" ry="18"/><ellipse cx="556" cy="646" rx="7" ry="13" transform="rotate(-30 556 646)"/>
+    <ellipse cx="580" cy="646" rx="7" ry="13" transform="rotate(30 580 646)"/>
+  </g>
+</g>
+
+<!-- ============ RIGHT BLOCK: mixed metal/tile homes + gate ============ -->
+<g>
+  <!-- tile-roof house -->
+  <path d="M1060 470 L1230 470 L1230 668 L1060 668 Z" fill="#46433c"/>
+  <path d="M1046 470 L1145 434 L1244 470 Z" fill="url(#tiles)"/>
+  <rect x="1084" y="504" width="52" height="62" fill="#141a26"/>
+  <rect x="1089" y="509" width="42" height="52" fill="#ffb84d" opacity="0.8"/>
+  <rect x="1089" y="509" width="42" height="52" fill="#ffd893" opacity="0.3" filter="url(#softGlow)"/>
+  <rect x="1166" y="504" width="52" height="62" fill="#10151f"/>
+  <rect x="1171" y="509" width="42" height="52" fill="#e9a33f" opacity="0.55"/>
+  <rect x="1120" y="596" width="60" height="72" fill="#0e1219"/>
+  <rect x="1060" y="652" width="170" height="16" fill="#0d2a2e"/>
+  <!-- corrugated metal house -->
+  <path d="M1256 500 L1450 500 L1450 676 L1256 676 Z" fill="url(#wallTeal)"/>
+  <path d="M1244 500 L1352 464 L1462 500 Z" fill="url(#corrugated)"/>
+  <path d="M1244 500 L1352 464 L1462 500" fill="none" stroke="#1c2b30" stroke-width="6"/>
+  <rect x="1284" y="534" width="54" height="56" fill="#131a22"/>
+  <rect x="1289" y="539" width="44" height="46" fill="#ffb84d" opacity="0.75"/>
+  <rect x="1289" y="539" width="44" height="46" fill="#ffd893" opacity="0.3" filter="url(#softGlow)"/>
+  <rect x="1372" y="534" width="44" height="142" fill="#0e1219"/>
+  <rect x="1376" y="538" width="36" height="134" fill="#243438"/>
+  <g stroke="#0e1219" stroke-width="4">
+    <line x1="1388" y1="538" x2="1388" y2="672"/><line x1="1400" y1="538" x2="1400" y2="672"/>
+  </g>
+  <!-- concrete wall + gate -->
+  <rect x="1474" y="560" width="126" height="130" fill="#4a4a4e"/>
+  <rect x="1474" y="552" width="126" height="14" fill="#3a3a3e"/>
+  <g fill="#22343a">
+    <rect x="1490" y="586" width="10" height="90"/><rect x="1512" y="586" width="10" height="90"/>
+    <rect x="1534" y="586" width="10" height="90"/><rect x="1556" y="586" width="10" height="90"/>
+    <rect x="1578" y="586" width="10" height="90"/>
+    <rect x="1490" y="586" width="98" height="8"/><rect x="1490" y="640" width="98" height="8"/>
+  </g>
+</g>
+<!-- plants right -->
+<g>
+  <path d="M1462 700 h46 l-7 -50 h-34 Z" fill="#7a4a33"/>
+  <g fill="#2c6b52">
+    <ellipse cx="1485" cy="634" rx="10" ry="24"/><ellipse cx="1470" cy="646" rx="8" ry="17" transform="rotate(-30 1470 646)"/>
+    <ellipse cx="1500" cy="646" rx="8" ry="17" transform="rotate(30 1500 646)"/>
+  </g>
+</g>
+
+<!-- ============ STREET PERSPECTIVE ============ -->
+<path d="M690 545 L910 545 L1520 1000 L80 1000 Z" fill="url(#road)"/>
+<path d="M690 545 L600 1000 L270 1000 L640 548 Z" fill="#0c2126" opacity="0.85"/>
+<path d="M910 545 L1000 1000 L1330 1000 L960 548 Z" fill="#0c2126" opacity="0.85"/>
+<g stroke="#1b3a40" stroke-width="3" fill="none" opacity="0.7">
+  <path d="M640 560 L120 1000"/><path d="M960 560 L1480 1000"/>
+</g>
+<!-- worn centerline dashes (kept light near x800 y675) -->
+<g fill="#c9b583" opacity="0.22">
+  <rect x="796" y="580" width="9" height="34" rx="4"/>
+  <rect x="794" y="640" width="11" height="44" rx="5"/>
+  <rect x="792" y="730" width="13" height="54" rx="6"/>
+  <rect x="788" y="838" width="16" height="66" rx="7"/>
+  <rect x="782" y="962" width="20" height="44" rx="8"/>
+</g>
+<!-- teal cast shadows on the road -->
+<g fill="#0a2b30" opacity="0.55">
+  <path d="M300 700 q140 -26 300 -6 q-40 60 -180 54 q-90 -4 -120 -48 Z"/>
+  <path d="M1060 720 q150 -30 300 -8 q-30 66 -180 62 q-96 -6 -120 -54 Z"/>
+</g>
+<!-- sidewalk edges -->
+<path d="M0 700 L640 552 L660 566 L60 740 Z" fill="#16333a"/>
+<path d="M1600 706 L960 552 L942 566 L1540 748 Z" fill="#16333a"/>
+<path d="M0 700 L640 552" stroke="#2c5a5e" stroke-width="5" fill="none"/>
+<path d="M1600 706 L960 552" stroke="#2c5a5e" stroke-width="5" fill="none"/>
+
+<!-- ============ UTILITY POLES + WIRES ============ -->
+<g fill="#101820">
+  <rect x="616" y="384" width="14" height="290"/>
+  <rect x="1014" y="398" width="14" height="284"/>
+  <rect x="596" y="404" width="54" height="8"/><rect x="994" y="418" width="54" height="8"/>
+</g>
+<g stroke="#0a0f16" stroke-width="3" fill="none" opacity="0.9">
+  <path d="M0 452 Q310 512 620 412"/>
+  <path d="M624 424 Q820 500 1020 428"/>
+  <path d="M1022 440 Q1320 516 1600 456"/>
+  <path d="M0 476 Q310 540 620 438"/>
+  <path d="M1022 464 Q1320 542 1600 482"/>
+</g>
+
+<!-- ============ BANDERITAS (below title zone) ============ -->
+<g>
+  <path d="M300 430 Q800 522 1330 438" fill="none" stroke="#0c1119" stroke-width="4"/>
+  <g transform="translate(338,443) rotate(10)"><use href="#flagA"/></g>
+  <g transform="translate(392,453) rotate(11)"><use href="#flagB"/></g>
+  <g transform="translate(447,463) rotate(12)"><use href="#flagC"/></g>
+  <g transform="translate(503,472) rotate(12)"><use href="#flagD"/></g>
+  <g transform="translate(559,480) rotate(12)"><use href="#flagA"/></g>
+  <g transform="translate(616,487) rotate(11)"><use href="#flagB"/></g>
+  <g transform="translate(673,493) rotate(9)"><use href="#flagC"/></g>
+  <g transform="translate(730,497) rotate(6)"><use href="#flagD"/></g>
+  <g transform="translate(787,499) rotate(3)"><use href="#flagA"/></g>
+  <g transform="translate(844,498) rotate(-2)"><use href="#flagB"/></g>
+  <g transform="translate(901,495) rotate(-5)"><use href="#flagC"/></g>
+  <g transform="translate(958,490) rotate(-7)"><use href="#flagD"/></g>
+  <g transform="translate(1015,484) rotate(-9)"><use href="#flagA"/></g>
+  <g transform="translate(1072,476) rotate(-10)"><use href="#flagB"/></g>
+  <g transform="translate(1129,467) rotate(-11)"><use href="#flagC"/></g>
+  <g transform="translate(1186,457) rotate(-11)"><use href="#flagD"/></g>
+  <g transform="translate(1243,447) rotate(-10)"><use href="#flagA"/></g>
+  <g transform="translate(1298,439) rotate(-9)"><use href="#flagB"/></g>
+</g>
+<g>
+  <path d="M470 512 Q800 574 1150 518" fill="none" stroke="#0c1119" stroke-width="3"/>
+  <g transform="translate(508,522) rotate(10)"><use href="#flagC" transform="scale(0.8)"/></g>
+  <g transform="translate(574,534) rotate(11)"><use href="#flagD" transform="scale(0.8)"/></g>
+  <g transform="translate(641,544) rotate(9)"><use href="#flagA" transform="scale(0.8)"/></g>
+  <g transform="translate(708,551) rotate(6)"><use href="#flagB" transform="scale(0.8)"/></g>
+  <g transform="translate(775,555) rotate(2)"><use href="#flagC" transform="scale(0.8)"/></g>
+  <g transform="translate(842,554) rotate(-3)"><use href="#flagD" transform="scale(0.8)"/></g>
+  <g transform="translate(909,550) rotate(-7)"><use href="#flagA" transform="scale(0.8)"/></g>
+  <g transform="translate(976,543) rotate(-9)"><use href="#flagB" transform="scale(0.8)"/></g>
+  <g transform="translate(1043,533) rotate(-10)"><use href="#flagC" transform="scale(0.8)"/></g>
+  <g transform="translate(1108,523) rotate(-10)"><use href="#flagD" transform="scale(0.8)"/></g>
+</g>
+
+<!-- ============ FOREGROUND (edges only; center stays quiet) ============ -->
+<!-- bottom-left cluster: plants, buckets, low wall -->
+<g>
+  <path d="M0 856 L180 838 L300 1000 L0 1000 Z" fill="#0a1a1e"/>
+  <path d="M0 856 L180 838" stroke="#1d434a" stroke-width="5" fill="none"/>
+  <path d="M40 940 h70 l-10 -66 h-50 Z" fill="#7a4a33"/>
+  <g fill="#1f4a3e">
+    <ellipse cx="75" cy="848" rx="14" ry="34"/><ellipse cx="54" cy="866" rx="12" ry="24" transform="rotate(-32 54 866)"/>
+    <ellipse cx="96" cy="866" rx="12" ry="24" transform="rotate(32 96 866)"/>
+  </g>
+  <path d="M160 968 h64 l-9 -54 h-46 Z" fill="#6d4a33"/>
+  <g fill="#2c6b52">
+    <ellipse cx="192" cy="896" rx="12" ry="28"/><ellipse cx="173" cy="912" rx="10" ry="20" transform="rotate(-30 173 912)"/>
+    <ellipse cx="211" cy="912" rx="10" ry="20" transform="rotate(30 211 912)"/>
+  </g>
+  <rect x="252" y="922" width="58" height="78" rx="6" fill="#2a3a40"/>
+  <rect x="252" y="922" width="58" height="12" rx="6" fill="#37505a"/>
+  <path d="M0 972 q120 -18 300 -4 L340 1000 L0 1000 Z" fill="#060d12"/>
+</g>
+<!-- bottom-right cluster -->
+<g>
+  <path d="M1600 850 L1420 834 L1300 1000 L1600 1000 Z" fill="#0a1a1e"/>
+  <path d="M1600 850 L1420 834" stroke="#1d434a" stroke-width="5" fill="none"/>
+  <path d="M1470 946 h72 l-10 -68 h-52 Z" fill="#7a4a33"/>
+  <g fill="#1f4a3e">
+    <ellipse cx="1506" cy="850" rx="14" ry="34"/><ellipse cx="1485" cy="868" rx="12" ry="24" transform="rotate(-32 1485 868)"/>
+    <ellipse cx="1527" cy="868" rx="12" ry="24" transform="rotate(32 1527 868)"/>
+  </g>
+  <path d="M1372 972 h62 l-9 -52 h-44 Z" fill="#6d4a33"/>
+  <g fill="#2c6b52">
+    <ellipse cx="1403" cy="904" rx="12" ry="26"/><ellipse cx="1385" cy="918" rx="10" ry="19" transform="rotate(-30 1385 918)"/>
+    <ellipse cx="1421" cy="918" rx="10" ry="19" transform="rotate(30 1421 918)"/>
+  </g>
+  <rect x="1290" y="930" width="56" height="70" rx="6" fill="#2a3a40"/>
+  <rect x="1290" y="930" width="56" height="12" rx="6" fill="#37505a"/>
+  <path d="M1600 968 q-120 -18 -300 -4 L1260 1000 L1600 1000 Z" fill="#060d12"/>
+</g>
+<!-- faint road grime / texture near bottom -->
+<g fill="#04080d" opacity="0.5">
+  <ellipse cx="520" cy="946" rx="150" ry="26"/>
+  <ellipse cx="1100" cy="964" rx="170" ry="30"/>
+  <ellipse cx="800" cy="990" rx="320" ry="26"/>
+</g>
+<g fill="#12242c" opacity="0.5">
+  <ellipse cx="640" cy="880" rx="90" ry="16"/>
+  <ellipse cx="980" cy="908" rx="110" ry="18"/>
+</g>
+
+<!-- ============ SUBTLE GRAIN OVERLAY ============ -->
+<rect x="0" y="0" width="1600" height="1000" filter="url(#grain)" opacity="0.05" style="mix-blend-mode:overlay"/>
+</svg>

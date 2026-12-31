@@ -229,7 +229,7 @@ h1 strong, .greeting-title strong {
 }
 .volume { display: flex; align-items: center; gap: 6px; color: var(--gold); font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; }
 .volume input { width: 72px; accent-color: #efb772; }
-.landscape, #sky, .wash, .motes, .traffic, .festive {
+.landscape, #sky, .wash, .motes, .life, .festive {
   transform: translate(var(--look-x), var(--look-y)) scale(var(--look-scale));
   transform-origin: var(--look-origin);
   transition: transform .7s ease;
@@ -239,23 +239,42 @@ h1 strong, .greeting-title strong {
 [data-camera="panorama"] { --look-scale: .8; --look-y: -18px; --look-origin: 50% 48%; }
 [data-camera="aerial"] { --look-scale: 1.62; --look-y: 108px; --look-origin: 50% 74%; }
 [data-camera="free"] { --look-scale: 1.2; }
-[data-camera="cinema"] :is(.landscape, #sky, .wash, .motes, .traffic, .festive) { animation: wander 16s ease-in-out infinite alternate; }
+[data-camera="cinema"] :is(.landscape, #sky, .wash, .motes, .life, .festive) { animation: wander 16s ease-in-out infinite alternate; }
 @keyframes wander { from { transform: translate(-16px, 10px) scale(1.08); } to { transform: translate(20px, -12px) scale(1.15); } }
 .scene:not([data-camera="street"]) :is(.prop, .hotspot) { opacity: 0; pointer-events: none; }
-.traffic, .festive { position: absolute; inset: 0; pointer-events: none; }
-.bike, .car {
-  position: absolute; top: 74%; left: -14%; width: 52px; height: 18px;
-  background:
-    radial-gradient(circle at 12px 14px, #120c0a 0 6px, transparent 7px),
-    radial-gradient(circle at 38px 14px, #120c0a 0 6px, transparent 7px),
-    linear-gradient(#e7a15a, #e7a15a) 10px 4px / 26px 7px no-repeat,
-    linear-gradient(#ffd27a, #ffd27a) 46px 6px / 7px 4px no-repeat;
-  filter: drop-shadow(0 0 8px #ffb15a88);
-  animation: ride 8.5s linear infinite;
+.life, .festive { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.vehicle { position: absolute; overflow: visible; filter: drop-shadow(0 6px 4px #05070ccc); }
+.moto { top: 57%; width: 104px; animation: drive 6.5s linear infinite; }
+.trike { top: 59%; width: 118px; animation: drive 9s linear infinite reverse; animation-delay: -3s; }
+.jeep { top: 61%; width: 176px; animation: drive 13s linear infinite; animation-delay: -6s; }
+.truck { top: 58%; width: 146px; animation: drive 11s linear infinite reverse; animation-delay: -8s; }
+@keyframes drive { from { left: -24%; } to { left: 112%; } }
+.person {
+  position: absolute; left: var(--x); top: var(--lane); width: 22px; height: 58px;
+  border-radius: 11px 11px 6px 6px; background: #e7b48a;
+  box-shadow: inset 0 16px 0 2px var(--shirt, #c23b32), 0 22px 0 -6px #1b140f, 8px 22px 0 -6px #1b140f;
 }
-.bike.far { top: 69%; scale: .62; animation-duration: 12s; animation-delay: -5s; }
-.car { top: 76%; width: 78px; height: 22px; animation-duration: 15s; animation-delay: -8s; background: linear-gradient(#d7d2c8, #d7d2c8) 0 4px / 70px 12px no-repeat, radial-gradient(circle at 16px 16px, #111 0 6px, transparent 7px), radial-gradient(circle at 58px 16px, #111 0 6px, transparent 7px); }
-@keyframes ride { to { left: 112%; } }
+.person::before { content: ""; position: absolute; left: 4px; top: -12px; width: 14px; height: 14px; border-radius: 50%; background: #f0c7a2; }
+.person::after { content: ""; position: absolute; right: -8px; top: 18px; width: 12px; height: 4px; border-radius: 4px; background: #f0c7a2; transform-origin: left center; }
+.wave { --shirt: #234e57; animation: wave 1.4s ease-in-out infinite; }
+.dance { --shirt: #d4573a; animation: dance 0.55s ease-in-out infinite; }
+.point { --shirt: #efb772; }
+.point::after { width: 18px; transform: rotate(-30deg); }
+.phone { --shirt: #3e6d78; }
+.phone::after { width: 8px; height: 12px; border-radius: 2px; background: #d7e4ea; }
+.cheer { --shirt: #f2d48a; animation: cheer 0.8s ease-in-out infinite; }
+.walk { --shirt: #6d3b4a; animation: walk 2.8s linear infinite; }
+.bottle::after { width: 5px; height: 12px; border-radius: 2px 2px 1px 1px; background: #c9a15b; }
+@keyframes wave { 50% { transform: rotate(-6deg); } }
+@keyframes dance { 50% { transform: translateY(-6px) rotate(4deg); } }
+@keyframes cheer { 50% { transform: translateY(-4px); } }
+@keyframes walk { 50% { transform: translateX(18px); } }
+.bubble {
+  position: absolute; z-index: 2; max-width: 180px; margin: 0; padding: 6px 8px;
+  border: 1px solid #efb77299; border-radius: 8px; background: #17131fd9; color: #fff6e4;
+  font: italic .78rem var(--serif); text-align: center;
+}
+.bubble b { display: block; color: var(--gold); font: 600 .55rem var(--sans); letter-spacing: .08em; text-transform: uppercase; }
 .parol {
   position: absolute; top: 48%; left: 16%; width: 26px; height: 26px; background: #ffd27a;
   clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
@@ -278,6 +297,38 @@ h1 strong, .greeting-title strong {
 .report-actions { flex-wrap: wrap; }
 [data-party="on"] .controls, [data-phase="report"] .ignite, [data-phase="report"] .no-hold { display: none; }
 [data-camera="free"] #sky { cursor: grab; }
+.player {
+  position: absolute; z-index: 4; top: 36%; right: 18px; width: min(270px, calc(100% - 32px));
+  color: var(--paper); font-size: .72rem;
+}
+.player-toggle, .player-panel {
+  border: 1px solid #efb77280; background: #141824ee; color: var(--paper);
+}
+.player-toggle {
+  min-height: 40px; border-radius: 99px; padding: 0 14px; font-weight: 800;
+}
+.player-panel {
+  margin-top: 6px; padding: 10px 12px 12px; border-radius: 10px;
+  display: grid; gap: 7px; box-shadow: 0 12px 30px #07091088;
+}
+.now-playing { margin: 0; }
+.now-playing small { display: block; color: var(--gold); letter-spacing: .12em; text-transform: uppercase; font-size: .58rem; }
+.now-playing strong { font: italic 1.05rem var(--serif); }
+.player-note { margin: 0; color: #efd7b4; font-size: .62rem; }
+.transport { display: flex; align-items: center; gap: 6px; }
+.player-panel label { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 6px; }
+.transport { flex-wrap: wrap; }
+.transport button, .track-pick select {
+  min-height: 36px; border: 1px solid #efb77266; border-radius: 99px; background: #1b1730; color: var(--paper);
+  padding: 0 10px;
+}
+.transport button[aria-pressed="true"] { background: #efb772; color: #251a29; font-weight: 800; }
+.player-panel input[type="range"] { flex: 1; accent-color: #efb772; }
+.track-pick select { flex: 1; min-width: 0; }
+@media (max-width: 620px) {
+  .player { top: 34%; right: 10px; width: min(230px, calc(100% - 20px)); }
+  .transport button { min-height: 44px; }
+}
 @media (max-width: 620px) {
   .volume span, .volume { max-width: 92px; }
   .dock { bottom: 8px; }

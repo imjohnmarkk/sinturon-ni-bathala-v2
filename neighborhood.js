@@ -93,7 +93,7 @@ function engine(at, dur, fundamental, loud, from, to) {
   body.frequency.linearRampToValueAtTime(rand(140, 260), at + dur);
   body.Q.value = 0.6;
   const tone = ctx.createGain();
-  tone.gain.value = 0.14 * loud;
+  tone.gain.value = 0.28 * loud;
   const env = ctx.createGain();
   env.gain.setValueAtTime(0.0001, at);
   env.gain.linearRampToValueAtTime(1, at + Math.min(0.1, dur * 0.28));
@@ -107,7 +107,7 @@ function engine(at, dur, fundamental, loud, from, to) {
 
 function passBy() {
   const at = ctx.currentTime + 0.02;
-  engine(at, rand(0.42, 0.78), rand(48, 78), rand(0.4, 0.72), rand(-1, -0.65), rand(0.65, 1));
+  engine(at, rand(0.9, 1.35), rand(52, 84), rand(0.7, 1), rand(-1, -0.55), rand(0.55, 1));
 }
 
 function rev() {

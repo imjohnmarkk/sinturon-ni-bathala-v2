@@ -1,6 +1,7 @@
-import { applyCanvas2d } from "./blood-canvas2d.min.js?v=2";
-import { unlock, mute, effect, volume } from "./sound.js?v=2";
-import { unlock as wakeTown, mute as muteTown, volume as townVolume, intensity, cue } from "./neighborhood.js?v=2";
+import { applyCanvas2d } from "./blood-canvas2d.min.js?v=4";
+import { unlock, mute, effect, volume } from "./sound.js?v=4";
+import { unlock as wakeTown, mute as muteTown, volume as townVolume, intensity, cue } from "./neighborhood.js?v=4";
+import * as music from "./music.js?v=4";
 
 const scene = document.querySelector(".scene");
 const get = (selector) => scene.querySelector(selector);
@@ -60,16 +61,83 @@ let autoGap = 1800;
 let lookDrag = null;
 let flashTimer = 0;
 const flashColors = ["#ffd24a", "#ff3b5c", "#3dff8a", "#4aa6ff", "#d06bff", "#ff8a2a"];
-const shellSounds = ["boom", "crackle", "whistle", "burst", "whistle", "rapid"];
+const shellSounds = ["boom", "crackle", "whistle", "burst", "whistle", "rapid", "crackle", "boom"];
+const lines = [
+  ["Nanay", "Ingayan n’yo pa!"],
+  ["Kuya Jun", "Isa pa! Isa pa!"],
+  ["Aling Nena", "Lakasan n’yo pa!"],
+  ["Kapitbahay", "Galingan n’yo!"],
+  ["Tita Baby", "Grabe, ang lakas!"],
+  ["Batang purok", "Ang ganda ng paputok!"],
+  ["Kapitan", "Happy New Year, mga kabarangay!"],
+  ["Kuya", "Ayos ’yan, boss!"],
+  ["Marites", "Picture muna!"],
+  ["Boss", "Grabe, solid!"],
+];
+let lastLine = 0;
+let lineUntil = 0;
+let lastVehicleAudio = 0;
 
 function armAudio() {
   unlock();
   wakeTown();
 }
 
-function setLoudness(value) {
-  volume(value);
-  townVolume(value);
+const mix = { master: 0.8, music: 0.7, boom: 0.8, town: 0.7 };
+const repeatLabel = { off: "Ulit", all: "Ulit: lahat", one: "Ulit: ito" };
+
+function applyMix() {
+  volume(mix.master * mix.boom);
+  townVolume(mix.master * mix.town);
+  music.volume(mix.master * mix.music);
+}
+
+function saveMusicPrefs() {
+  const state = music.current();
+  localStorage.setItem("snb-player", JSON.stringify({
+    ...mix,
+    track: state.index,
+    shuffle: state.shuffle,
+    repeat: state.repeat,
+    open: get(".player").dataset.open === "true",
+  }));
+}
+
+function loadMusicPrefs() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("snb-player") || "null");
+    if (!saved) return;
+    for (const key of ["master", "music", "boom", "town"]) {
+      if (Number.isFinite(saved[key])) mix[key] = Math.min(1, Math.max(0, saved[key]));
+    }
+    if (saved.shuffle) music.setShuffle(true);
+    if (saved.repeat === "all" || saved.repeat === "one") {
+      while (music.current().repeat !== saved.repeat) music.cycleRepeat();
+    }
+    if (Number.isInteger(saved.track)) music.select(saved.track);
+    if (saved.open) setPlayerOpen(true);
+  } catch { /* ignore a bad saved preference */ }
+}
+
+function setPlayerOpen(open) {
+  const player = get(".player");
+  const panel = get(".player-panel");
+  player.dataset.open = String(open);
+  panel.hidden = !open;
+  get(".player-toggle").setAttribute("aria-expanded", String(open));
+}
+
+function paintPlayer() {
+  const state = music.current();
+  get(".now-playing small").textContent = state.track.style;
+  get(".now-playing strong").textContent = state.track.title;
+  get("[data-music='play']").textContent = state.playing ? "❚❚" : "▶";
+  get("[data-music='play']").setAttribute("aria-label", state.playing ? "I-pause" : "Patugtugin");
+  get("[data-music='shuffle']").setAttribute("aria-pressed", String(state.shuffle));
+  const repeat = get("[data-music='repeat']");
+  repeat.setAttribute("aria-pressed", String(state.repeat !== "off"));
+  repeat.textContent = repeatLabel[state.repeat];
+  get(".track-pick select").value = String(state.index);
 }
 
 function pointInSky(event) {
@@ -154,6 +222,7 @@ function frame(now) {
     return;
   }
   lastDraw = now;
+  streetLife(now);
   const result = wasm.snb_frame(handle, now, width, height, Number(reducedMotion.matches), canvasBuffer, canvasCapacity);
   const state = result >>> 16;
   const next = phases[Math.floor(state / 1000)];
@@ -190,7 +259,7 @@ function frame(now) {
   if (party && (phase === "show" || phase === "finale" || phase === "report") && now - lastAuto > (phase === "report" ? autoGap : 2600)) {
     lastAuto = now;
     autoGap = reducedMotion.matches ? 2200 : 850 + Math.random() * 1100;
-    launch(Math.floor(Math.random() * 6), width * (.12 + Math.random() * .76), height * (.08 + Math.random() * .34), true);
+    launch(Math.floor(Math.random() * 8), width * (.12 + Math.random() * .76), height * (.08 + Math.random() * .34), true);
   }
   const length = result & 0xffff;
   if (length) applyCanvas2d(canvas, new Uint8Array(wasm.memory.buffer, canvasBuffer, length));
@@ -251,13 +320,16 @@ sound.addEventListener("click", () => {
   muted = !muted;
   mute(muted);
   muteTown(muted);
+  music.mute(muted);
   if (!muted) armAudio();
   sound.setAttribute("aria-pressed", String(muted));
   sound.querySelector("span").textContent = muted ? "Naka-mute" : "Tunog";
 });
 get(".volume input").addEventListener("input", (event) => {
   armAudio();
-  setLoudness(event.target.value / 100);
+  mix.master = event.target.value / 100;
+  applyMix();
+  saveMusicPrefs();
 });
 for (const [i, button] of [...scene.querySelectorAll(".hotspot")].entries()) {
   button.addEventListener("click", () => {
@@ -265,6 +337,38 @@ for (const [i, button] of [...scene.querySelectorAll(".hotspot")].entries()) {
     effect("chime");
     say(...discoveries[i]);
   });
+}
+function streetLife(now) {
+  const bubble = get(".bubble");
+  if (bubble && now > lineUntil) {
+    const people = [...scene.querySelectorAll(".person")];
+    const person = people[Math.floor(Math.random() * people.length)];
+    const [speaker, line] = lines[Math.floor(Math.random() * lines.length)];
+    const spot = person.getBoundingClientRect();
+    const host = scene.getBoundingClientRect();
+    bubble.hidden = false;
+    bubble.querySelector("b").textContent = speaker;
+    bubble.querySelector("span").textContent = line;
+    bubble.style.left = `${spot.left - host.left}px`;
+    bubble.style.top = `${spot.top - host.top - 46}px`;
+    lineUntil = now + 2800;
+    lastLine = now;
+  } else if (bubble && now > lastLine + 1700) bubble.hidden = true;
+  if (now - lastVehicleAudio < 180) return;
+  lastVehicleAudio = now;
+  for (const vehicle of scene.querySelectorAll(".moto, .trike, .jeep")) {
+    const anim = vehicle.getAnimations()[0];
+    if (!anim?.effect) continue;
+    const timing = anim.effect.getTiming();
+    const duration = Number(timing.duration) || 1;
+    const progress = (anim.currentTime % duration) / duration;
+    if (progress > 0.46 && progress < 0.56 && vehicle.dataset.heard !== "1") {
+      vehicle.dataset.heard = "1";
+      const pan = vehicle.classList.contains("jeep") ? -0.35 : 0.25;
+      cue(vehicle.classList.contains("jeep") ? "horn" : "moto", pan, 0.12);
+      if (!vehicle.classList.contains("jeep")) cue("moto", pan, 0.08);
+    } else if (progress < 0.12) vehicle.dataset.heard = "0";
+  }
 }
 function lightStreet(x, y, kind) {
   scene.style.setProperty("--flash", flashColors[kind % flashColors.length]);
@@ -374,7 +478,7 @@ get(".share").addEventListener("click", async () => {
 });
 
 async function start() {
-  const response = await fetch("./sky.wasm?v=2");
+  const response = await fetch("./sky.wasm?v=4");
   if (!response.ok) throw new Error(`sky.wasm: HTTP ${response.status}`);
   const { instance } = await WebAssembly.instantiate(await response.arrayBuffer());
   wasm = instance.exports;
@@ -392,7 +496,45 @@ async function start() {
     mute(true);
     muteTown(true);
   }
-  setLoudness(get(".volume input").value / 100);
+  const menu = get(".track-pick select");
+  for (const [i, track] of music.tracks.entries()) {
+    const option = document.createElement("option");
+    option.value = String(i);
+    option.textContent = `${track.title} · ${track.style}`;
+    menu.append(option);
+  }
+  loadMusicPrefs();
+  get(".volume input").value = String(Math.round(mix.master * 100));
+  get(".mix-music").value = String(Math.round(mix.music * 100));
+  get(".mix-boom").value = String(Math.round(mix.boom * 100));
+  get(".mix-town").value = String(Math.round(mix.town * 100));
+  applyMix();
+  music.onChange(() => { paintPlayer(); saveMusicPrefs(); });
+  paintPlayer();
+  get(".player-toggle").addEventListener("click", () => {
+    setPlayerOpen(get(".player").dataset.open !== "true");
+    saveMusicPrefs();
+  });
+  get(".player").addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-music]");
+    if (!button) return;
+    const action = button.dataset.music;
+    if (action === "play") await music.toggle();
+    else if (action === "next") music.next();
+    else if (action === "prev") music.previous();
+    else if (action === "shuffle") music.setShuffle(button.getAttribute("aria-pressed") !== "true");
+    else music.cycleRepeat();
+    saveMusicPrefs();
+  });
+  menu.addEventListener("change", () => music.select(Number(menu.value)));
+  for (const [selector, key] of [[".mix-music", "music"], [".mix-boom", "boom"], [".mix-town", "town"]]) {
+    get(selector).addEventListener("input", (event) => {
+      if (key !== "music") armAudio();
+      mix[key] = event.target.value / 100;
+      applyMix();
+      saveMusicPrefs();
+    });
+  }
   intensity(0.4);
   frame(performance.now());
   label.textContent = "Sindihan!";

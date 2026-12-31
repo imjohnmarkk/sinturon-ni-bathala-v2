@@ -11,8 +11,8 @@
   <title>Sinturon ni Bathala — Bagong Taon sa Sitio Maligaya</title>
   <link rel="icon" href="selyo.svg" type="image/svg+xml">
   <link rel="preload" href="barangay.svg" as="image" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=2">
-  <script type="module" src="game.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script type="module" src="game.js?v=4"></script>
 </head>
 <body>
   <main class="scene" data-phase="idle" data-camera="street">
@@ -21,7 +21,19 @@
     <div class="lamp" aria-hidden="true"></div>
     <canvas id="sky" aria-hidden="true"></canvas>
     <div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="traffic" aria-hidden="true"><i class="bike"></i><i class="bike far"></i><i class="car"></i></div>
+    <div class="life" aria-hidden="true">
+      <svg class="vehicle moto" viewBox="0 0 150 78"><g fill="none" stroke="#1b140f" stroke-width="3"><circle cx="34" cy="58" r="14" fill="#24180f"/><circle cx="112" cy="58" r="14" fill="#24180f"/></g><path d="M40 54h48l16-16h22" stroke="#c9843a" stroke-width="6" fill="none"/><circle cx="118" cy="34" r="5" fill="#ffe08a"/><circle cx="48" cy="30" r="8" fill="#f0c7a2"/><path d="M46 40c8 2 16 8 18 16" stroke="#234e57" stroke-width="7" fill="none"/><path d="M78 50h18" stroke="#5c3a28" stroke-width="4"/></svg>
+      <svg class="vehicle trike" viewBox="0 0 170 78"><g fill="none" stroke="#1b140f" stroke-width="3"><circle cx="36" cy="58" r="13" fill="#24180f"/><circle cx="108" cy="58" r="13" fill="#24180f"/></g><rect x="78" y="34" width="46" height="26" rx="4" fill="#d4573a"/><circle cx="124" cy="30" r="4" fill="#ffe08a"/><circle cx="46" cy="28" r="7" fill="#e7b48a"/><path d="M44 36c10 4 16 10 16 18" stroke="#1f4a44" stroke-width="6"/></svg>
+      <svg class="vehicle jeep" viewBox="0 0 220 84"><rect x="16" y="28" width="176" height="34" rx="8" fill="#c23b32"/><rect x="34" y="34" width="28" height="16" fill="#f4e2b8"/><rect x="68" y="34" width="28" height="16" fill="#f4e2b8"/><rect x="102" y="34" width="28" height="16" fill="#f4e2b8"/><rect x="150" y="18" width="36" height="12" rx="2" fill="#f2d48a"/><circle cx="46" cy="64" r="10" fill="#1b140f"/><circle cx="168" cy="64" r="10" fill="#1b140f"/><circle cx="192" cy="40" r="4" fill="#ffe08a"/><circle cx="24" cy="40" r="3" fill="#ffb0a0"/></svg>
+      <svg class="vehicle truck" viewBox="0 0 200 80"><rect x="78" y="30" width="96" height="28" fill="#3e6d78"/><path d="M28 36h52v22H28z" fill="#e6d3a1"/><circle cx="52" cy="62" r="10" fill="#1b140f"/><circle cx="132" cy="62" r="10" fill="#1b140f"/><circle cx="36" cy="42" r="4" fill="#ffe08a"/></svg>
+      <i class="person wave" style="--x:9%;--lane:54%"></i>
+      <i class="person dance bottle" style="--x:20%;--lane:57%"></i>
+      <i class="person point" style="--x:78%;--lane:55%"></i>
+      <i class="person phone" style="--x:88%;--lane:58%"></i>
+      <i class="person cheer" style="--x:30%;--lane:52%"></i>
+      <i class="person walk" style="--x:68%;--lane:53%"></i>
+      <p class="bubble" hidden><b></b><span></span></p>
+    </div>
     <div class="festive" aria-hidden="true"><i class="parol"></i><i class="parol right"></i><b class="fruits"></b></div>
     <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
@@ -82,6 +94,25 @@
         <button type="button" class="again">Ulitin ang countdown</button>
       </div>
     </nav>
+
+    <section class="player" data-open="false" aria-label="Tagatugtog ng pista">
+      <button type="button" class="player-toggle" aria-expanded="false" aria-controls="player-panel">♫ Pista</button>
+      <div id="player-panel" class="player-panel" hidden>
+        <p class="now-playing"><small></small><strong></strong></p>
+        <p class="player-note">Orihinal na tugtog. Hindi ito sikat na kanta.</p>
+        <div class="transport">
+          <button type="button" data-music="prev" aria-label="Nakaraang tugtog">‹</button>
+          <button type="button" data-music="play" aria-label="Patugtugin">▶</button>
+          <button type="button" data-music="next" aria-label="Susunod na tugtog">›</button>
+          <button type="button" data-music="shuffle" aria-pressed="false">Halo</button>
+          <button type="button" data-music="repeat" aria-pressed="false">Ulit</button>
+        </div>
+        <label class="track-pick">Awit <select aria-label="Pumili ng tugtog"></select></label>
+        <label>Musika <input class="mix-music" type="range" min="0" max="100" value="70" aria-label="Lakas ng musika"></label>
+        <label>Paputok <input class="mix-boom" type="range" min="0" max="100" value="80" aria-label="Lakas ng paputok"></label>
+        <label>Paligid <input class="mix-town" type="range" min="0" max="100" value="70" aria-label="Lakas ng paligid"></label>
+      </div>
+    </section>
 
     <footer class="status" aria-hidden="true"><span>✦ &nbsp; Purok 07</span><span class="live"><i></i> <span>23:59 · Bisporas</span></span></footer>
     <noscript><p class="startup-error">I-enable ang JavaScript para makasali sa salubong.</p></noscript>

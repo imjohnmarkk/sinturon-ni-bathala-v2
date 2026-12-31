@@ -478,7 +478,7 @@ get(".share").addEventListener("click", async () => {
 });
 
 async function start() {
-  const response = await fetch("./sky.wasm?v=4");
+  const response = await fetch("./sky.wasm?v=7");
   if (!response.ok) throw new Error(`sky.wasm: HTTP ${response.status}`);
   const { instance } = await WebAssembly.instantiate(await response.arrayBuffer());
   wasm = instance.exports;

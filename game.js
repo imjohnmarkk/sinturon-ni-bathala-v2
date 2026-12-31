@@ -1,6 +1,6 @@
-import { applyCanvas2d } from "./blood-canvas2d.min.js";
-import { unlock, mute, effect, volume } from "./sound.js";
-import { unlock as wakeTown, mute as muteTown, volume as townVolume, intensity, cue } from "./neighborhood.js";
+import { applyCanvas2d } from "./blood-canvas2d.min.js?v=2";
+import { unlock, mute, effect, volume } from "./sound.js?v=2";
+import { unlock as wakeTown, mute as muteTown, volume as townVolume, intensity, cue } from "./neighborhood.js?v=2";
 
 const scene = document.querySelector(".scene");
 const get = (selector) => scene.querySelector(selector);
@@ -374,7 +374,7 @@ get(".share").addEventListener("click", async () => {
 });
 
 async function start() {
-  const response = await fetch("./sky.wasm");
+  const response = await fetch("./sky.wasm?v=2");
   if (!response.ok) throw new Error(`sky.wasm: HTTP ${response.status}`);
   const { instance } = await WebAssembly.instantiate(await response.arrayBuffer());
   wasm = instance.exports;
